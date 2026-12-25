@@ -6,23 +6,24 @@
   <h2>HRHub</h2>
   <small>MANAGER WORKSPACE</small>
   <nav>
-    <!-- (button text, function in routes.py, screen numbers that highlight it) -->
-    {% for text, target, screens in [("Overview", "manager.overview", "02 09 11"),
-        ("My profile", "manager.profile", "06"), ("Team directory", "manager.directory", "03 04"),
-        ("Team attendance", "manager.team_attendance", "05"), ("My attendance", "manager.attendance", "07 08 10"),
-        ("My payslips", "manager.payslips", "12 13 14")] %}
-      <a href="{{ url_for(target) }}" class="{{ 'on' if page in screens.split() }}">{{ text }}</a>
+    <style>nav a, nav a.on { text-align: left; padding-left: 16px; }</style>
+    {% set links = [('Overview', url_for('screens.home')), ('Team directory', url_for('pay.team')), ('Team attendance', url_for('pay.team_attendance')), ('Monthly attendance', url_for('screens.monthly')), ('My profile', url_for('screens.profile')), ('My attendance', url_for('manager.attendance')), ('My payslips', url_for('pay.mine'))] %}
+    {# the selected button is the longest link that the current address starts with #}
+    {% set current = namespace(url="") %}
+    {% for text, url in links %}{% if (request.path == url or request.path.startswith(url.rstrip("/") + "/")) and url|length > current.url|length %}{% set current.url = url %}{% endif %}{% endfor %}
+    {% for text, url in links %}
+      <a href="{{ url }}" class="{{ 'on' if url == current.url }}">{{ text }}</a>
     {% endfor %}
   </nav>
   <div class="note"><b>PRODUCTION DEPARTMENT</b>Read-only team records.<br>Payroll is managed by HR.</div>
   <a class="signout" href="{{ url_for('manager.sign_out') }}">Sign out</a>
 </aside>
 <main>
-  <header><span>Ilocandia Pamilya Foods, Inc.</span><b>Luis Dela Cruz &nbsp;/&nbsp; Manager</b></header>
+  <header><span>Ilocandia Pamilya Foods, Inc.</span><b>{{ session.name }} &nbsp;/&nbsp; {{ session.role }}</b></header>
   <section>
     <div class="crumb">WORKSPACE &nbsp;/&nbsp; {{ crumb or "OVERVIEW" }}</div>
     {% block content %}{% endblock %}
-    <footer>HRHub · Manager &nbsp;/&nbsp; {{ page }} &nbsp;/&nbsp; Sample walkthrough · November 2026</footer>
+    <footer>HRHub · Manager &nbsp;/&nbsp; {{ page }} &nbsp;/&nbsp; Ilocandia Pamilya Foods</footer>
   </section>
 </main>
 {% endblock %}

@@ -1,4 +1,4 @@
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>{{ "Payslip print preview" if printing else "Payslip details" }}</h1>
 <p class="sub">{{ "Review the document before printing or saving as PDF." if printing else "November 1–15, 2026 · Paid on November 15" }}</p>

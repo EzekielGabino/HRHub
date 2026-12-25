@@ -1,5 +1,6 @@
 # Admin/routes.py - Admin screens 02 to 45 (sample data only, nothing is saved)
 from flask import Blueprint, render_template, request
+from backend import attendance_page, punch
 from HR.routes import ANA, NINA, from_form   # same sample employees as HR
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin",
@@ -295,10 +296,9 @@ def profile():
 
 @admin_bp.route("/my-attendance", methods=["GET", "POST"])      # 40, 41 and 42
 def my_attendance():
-    action = request.form.get("action")     # "in", "out" or nothing
-    page = {"in": "41", "out": "42"}.get(action, "40")
-    return render_template("admin/my_attendance.html", page=page, crumb="ATTENDANCE")
-
+    if request.method == "POST":
+        punch(request.form.get("action"))
+    return attendance_page("admin/layout.html", "40")
 
 @admin_bp.route("/my-payslips")                                 # 43
 def my_payslips():

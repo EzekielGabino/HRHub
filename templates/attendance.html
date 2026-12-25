@@ -1,0 +1,19 @@
+{% extends layout %}
+{% block content %}
+<h1>My attendance</h1>
+<p class="sub">Shift: 08:00 AM to 05:00 PM (Manila time)</p>
+<div class="card clock">
+  <div><span class="tag">{{ {"none": "Not clocked in", "in": "Clocked in", "done": "Completed"}[clock] }}</span>
+    <div class="hint">Time in: {{ record.time_in if record else "—" }}   Time out: {{ (record.time_out if record) or "—" }}</div></div>
+  {% if clock != "done" %}
+  <form method="post" {% if layout.startswith(("employee", "manager")) %}action="{{ url_for(layout.split('/')[0] ~ '.clock') }}"{% endif %}>
+    <button class="btn" name="action" value="{{ 'in' if clock == 'none' else 'out' }}">{{ "Clock in" if clock == "none" else "Clock out" }}</button>
+  </form>
+  {% endif %}
+</div>
+<div class="card"><table>
+  <tr><th>Date</th><th>Time in / out</th><th>Late</th><th>Overtime / undertime</th></tr>
+  {% for r in history %}<tr><td>{{ r.date }}</td><td>{{ r.time_in }} / {{ r.time_out or "—" }}</td><td>{{ r.late }} min</td><td>{{ r.overtime }} / {{ r.undertime }} min</td></tr>
+  {% else %}<tr><td colspan="4">No attendance yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -6,22 +6,24 @@
   <h2>HRHub</h2>
   <small>EMPLOYEE WORKSPACE</small>
   <nav>
-    <!-- (button text, function in routes.py, screen numbers that highlight it) -->
-    {% for text, target, screens in [("Overview", "employee.overview", "02 06 08"),
-        ("My profile", "employee.profile", "03"), ("My attendance", "employee.attendance", "04 05 07"),
-        ("My payslips", "employee.payslips", "09 10 11")] %}
-      <a href="{{ url_for(target) }}" class="{{ 'on' if page in screens.split() }}">{{ text }}</a>
+    <style>nav a, nav a.on { text-align: left; padding-left: 16px; }</style>
+    {% set links = [('Overview', url_for('screens.home')), ('Monthly attendance', url_for('screens.monthly')), ('My profile', url_for('screens.profile')), ('My attendance', url_for('employee.attendance')), ('My payslips', url_for('pay.payslips'))] %}
+    {# the selected button is the longest link that the current address starts with #}
+    {% set current = namespace(url="") %}
+    {% for text, url in links %}{% if (request.path == url or request.path.startswith(url.rstrip("/") + "/")) and url|length > current.url|length %}{% set current.url = url %}{% endif %}{% endfor %}
+    {% for text, url in links %}
+      <a href="{{ url }}" class="{{ 'on' if url == current.url }}">{{ text }}</a>
     {% endfor %}
   </nav>
   <div class="note"><b>YOUR WORKSPACE</b>Only your personal records<br>are visible in this flow.</div>
   <a class="signout" href="{{ url_for('employee.sign_out') }}">Sign out</a>
 </aside>
 <main>
-  <header><span>Ilocandia Pamilya Foods, Inc.</span><b>Ana Reyes &nbsp;/&nbsp; Employee</b></header>
+  <header><span>Ilocandia Pamilya Foods, Inc.</span><b>{{ session.name }} &nbsp;/&nbsp; {{ session.role }}</b></header>
   <section>
     <div class="crumb">WORKSPACE &nbsp;/&nbsp; {{ crumb or "OVERVIEW" }}</div>
     {% block content %}{% endblock %}
-    <footer>HRHub · Employee &nbsp;/&nbsp; {{ page }} &nbsp;/&nbsp; Sample walkthrough · November 2026</footer>
+    <footer>HRHub · Employee &nbsp;/&nbsp; {{ page }} &nbsp;/&nbsp; Ilocandia Pamilya Foods</footer>
   </section>
 </main>
 {% endblock %}

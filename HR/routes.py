@@ -1,12 +1,22 @@
 # HR/routes.py - one function per screen.
 # @hr_bp.route("...") is the web address. render_template shows the HTML file.
-from flask import Blueprint, render_template, request
+import re
+from datetime import datetime
+
+from bson import ObjectId
+from flask import Blueprint, abort, redirect, render_template, request, url_for
+
+from werkzeug.security import generate_password_hash
+
+from backend import MANILA, attendance_page, punch
+from db import mongo
+from services import send_email
 
 # A Blueprint is a group of pages. All addresses here start with /hr
 hr_bp = Blueprint("hr", __name__, url_prefix="/hr",
                   template_folder="templates", static_folder="static")
 
-# SAMPLE DATA (no database yet). These are just Python dictionaries.
+# SAMPLE DATA still used by the Admin screens
 ANA = {
     "short": "Ana Reyes", "name": "Ana Marie Reyes",
     "email": "ana.reyes@ilocandiapamilya.ph", "phone": "+63 917 555 0124",
@@ -29,54 +39,147 @@ def from_form(sample):
         person["short"] = person["name"]
     return person
 
-@hr_bp.route("/")                                    # screen 02
+# ========== DATABASE HELPERS ==========
+EMPLOYEE_KEYS = ["name", "email", "phone", "emergency", "department", "position",
+                 "status", "hire_date", "pay_type", "daily_rate", "allowance", "shift_start"]
+DEPT_FIELDS = [("name", "Department name"), ("head", "Department head"),
+               ("status", "Status"), ("description", "Description")]
+POS_FIELDS = [("title", "Position title"), ("department", "Department"),
+              ("pay_type", "Pay type"), ("base", "Base pay reference")]
+ACTIVE = {"archived": {"$ne": True}}      # also matches records without this field
+
+
+def find(collection, id):
+    """One record by its id, or a 404 page."""
+    if not ObjectId.is_valid(id):
+        abort(404)
+    return mongo.db[collection].find_one({"_id": ObjectId(id)}) or abort(404)
+
+
+def clean(keys):
+    """Keep only the expected boxes. Passwords are never copied to the record."""
+    return {key: request.form.get(key, "").strip() for key in keys}
+
+
+def employee_data():
+    data = clean(EMPLOYEE_KEYS)
+    try:
+        for key in ("daily_rate", "allowance"):
+            data[key] = float(data[key] or 0)
+    except ValueError:
+        abort(400)
+    if not data["name"]:
+        abort(400)
+    return data
+
+
+def next_number():
+    numbers = [int(m.group(1)) for e in mongo.db.employees.find()
+               if (m := re.fullmatch(r"EMP-(\d+)", e.get("employee_no", "")))]
+    return f"EMP-{max(numbers, default=0) + 1:03d}"
+
+
+def employee_form(person, adding):
+    return render_template("hr/form.html", p=person, adding=adding, page="07" if adding else "05",
+        departments=mongo.db.departments.distinct("name"),
+        positions=mongo.db.positions.distinct("title"))
+
+
+@hr_bp.before_request
+def add_starting_data():       # fills empty lists so the dropdowns have choices
+    if request.endpoint == "hr.static":
+        return
+    if not mongo.db.departments.find_one():
+        mongo.db.departments.insert_many([dict(PRODUCTION), dict(QUALITY)])
+    if not mongo.db.positions.find_one():
+        mongo.db.positions.insert_many([dict(PACKING), dict(ASSISTANT)])
+
+
+# ========== EMPLOYEES ==========
+@hr_bp.route("/")
 def overview():
-    return render_template("hr/overview.html", page="02")
+    return render_template("hr/overview.html", page="02",
+                           total=mongo.db.employees.count_documents(ACTIVE))
 
-@hr_bp.route("/employees")                           # screen 03
+
+@hr_bp.route("/employees")
 def directory():
-    return render_template("hr/directory.html", page="03")
+    search = request.args.get("q", "").strip()
+    status = request.args.get("status", "")
+    query = {"archived": True} if status == "Archived" else dict(ACTIVE)
+    if status in ("Regular", "Probationary"):
+        query["status"] = status
+    if search:
+        like = {"$regex": re.escape(search), "$options": "i"}
+        query["$or"] = [{"name": like}, {"department": like}, {"employee_no": like}]
+    return render_template("hr/directory.html", page="03", search=search, status=status,
+                           employees=list(mongo.db.employees.find(query).sort("name")))
 
-@hr_bp.route("/employees/ana")                       # screen 04
-def record():
-    return render_template("hr/record.html", p=ANA, saved=False, page="04")
 
-# GET = open the page.  POST = a form button was pressed.
-@hr_bp.route("/employees/ana/edit", methods=["GET", "POST"])   # 05 and 06
-def edit():
-    if request.method == "POST":
-        return render_template("hr/record.html", p=from_form(ANA), saved=True, page="06")
-    return render_template("hr/form.html", p=ANA, adding=False, page="05")
+@hr_bp.route("/employees/ana")                 # old sample address
+@hr_bp.route("/employees/<id>")
+def record(id=None):
+    if id is None:
+        return redirect(url_for("hr.directory"))
+    return render_template("hr/record.html", p=find("employees", id), page="04")
 
-@hr_bp.route("/employees/add", methods=["GET", "POST"])        # 07 and 08
+
+@hr_bp.route("/employees/add", methods=["GET", "POST"])
 def add():
     if request.method == "POST":
-        return render_template("hr/result.html", p=from_form(NINA), archived=False, page="08")
-    return render_template("hr/form.html", p=NINA, adding=True, page="07")
+        person = {**employee_data(), "employee_no": next_number(), "archived": False}
+        mongo.db.employees.insert_one(person)
+        gmail = ""
+        if request.form.get("send_login"):
+            address = request.form.get("personal_email", "").strip().lower()
+            password = request.form.get("temp_password", "")
+            if "@" in address and len(password) >= 8 and not mongo.db.users.find_one({"email": address}):
+                mongo.db.users.insert_one({"email": address, "name": person["name"], "role": "Employee",
+                    "employee_no": person["employee_no"], "active": True, "must_change": True,
+                    "password_hash": generate_password_hash(password)})
+                gmail = address
+                send_email(address, "Your HRHub account", f"Email: {address}\nTemporary password: {password}\n"
+                           f"Sign in: {url_for('users.login', role='employee', _external=True)}")
+        return render_template("hr/result.html", p=person, gmail=gmail, archived=False, page="08")
+    return employee_form({}, True)
 
-@hr_bp.route("/employees/ana/documents", methods=["GET", "POST"])  # 09
+
+@hr_bp.route("/employees/<id>/edit", methods=["GET", "POST"])
+def edit(id):
+    person = find("employees", id)
+    if request.method == "POST":
+        mongo.db.employees.update_one({"_id": person["_id"]}, {"$set": employee_data()})
+        return redirect(url_for("hr.record", id=id))
+    return employee_form(person, False)
+
+
+@hr_bp.route("/employees/<id>/archive", methods=["GET", "POST"])
+def archive(id):
+    person = find("employees", id)
+    if request.method == "POST":               # archived, not deleted
+        mongo.db.employees.update_one({"_id": person["_id"]}, {"$set": {"archived": True}})
+        mongo.db.users.update_many({"employee_no": person["employee_no"]}, {"$set": {"active": False}})
+        return render_template("hr/result.html", p=person, archived=True, page="12")
+    return render_template("hr/archive.html", p=person, page="11")
+
+
+# Documents are still sample screens (no file upload yet)
+@hr_bp.route("/employees/ana/documents", methods=["GET", "POST"])
 def documents():
-    attached = request.method == "POST"   # True after "Use sample document"
-    return render_template("hr/documents.html", attached=attached, page="09")
+    return render_template("hr/documents.html", attached=request.method == "POST", page="09")
 
-@hr_bp.route("/employees/ana/documents/preview")     # screen 10
+
+@hr_bp.route("/employees/ana/documents/preview")
 def preview():
     return render_template("hr/preview.html", page="10")
 
-@hr_bp.route("/employees/ana/archive", methods=["GET", "POST"])  # 11 and 12
-def archive():
-    if request.method == "POST":
-        return render_template("hr/result.html", p=ANA, archived=True, page="12")
-    return render_template("hr/archive.html", page="11")
 
-# Menu items that have no design yet share this one page
 @hr_bp.route("/soon/<title>")
 def soon(title):
     return render_template("hr/soon.html", title=title, page="--")
 
 
-# ========== DEPARTMENTS AND POSITIONS (screens 13 to 22) ==========
-# Sample data only. The "key" is also the name="..." of each input box.
+# ========== DEPARTMENTS AND POSITIONS ==========
 PRODUCTION = {"name": "Production", "head": "Luis Dela Cruz", "status": "Active",
               "description": "Food production and packing operations"}
 QUALITY = {"name": "Quality Assurance", "head": "Carla Ramos", "status": "Active",
@@ -86,94 +189,65 @@ PACKING = {"title": "Packing staff", "department": "Production", "pay_type": "Da
 ASSISTANT = {"title": "Quality assistant", "department": "Production", "pay_type": "Daily",
              "base": "₱650.00 / day"}
 
-# (key, label) pairs: they build the input boxes and the success page
-DEPT_FIELDS = [("name", "Department name"), ("head", "Department head"),
-               ("status", "Status"), ("description", "Description")]
-POS_FIELDS = [("title", "Position title"), ("department", "Department"),
-              ("pay_type", "Pay type"), ("base", "Base pay reference")]
+
+def org_page(collection, fields, id, noun, back):
+    """Add (no id) or edit (with id) a department or position."""
+    old = find(collection, id) if id else {}
+    if request.method == "POST":
+        data = clean([key for key, label in fields])
+        if not all(data.values()):
+            abort(400)
+        if id:
+            mongo.db[collection].update_one({"_id": old["_id"]}, {"$set": data})
+            key = fields[0][0]              # keep employee records matching a rename
+            field = "department" if collection == "departments" else "position"
+            if old.get(key) != data[key]:
+                mongo.db.employees.update_many({field: old.get(key)}, {"$set": {field: data[key]}})
+                if field == "department":
+                    mongo.db.positions.update_many({field: old.get(key)}, {"$set": {field: data[key]}})
+        else:
+            mongo.db[collection].insert_one(dict(data))
+        return render_template("hr/org_result.html", page="15" if collection == "departments" else "22", heading=noun + " saved",
+            sub="The record has been saved to the database.", message=data[fields[0][0]] + " saved.",
+            lines=[(label, data[key]) for key, label in fields],
+            buttons=[("Back to " + collection, back)])
+    return render_template("hr/org_form.html", page="14" if collection == "departments" else "21", data={key: old.get(key, "") for key, label in fields},
+        fields=fields, heading=("Edit " if id else "Create ") + noun.lower(),
+        sub="Fill in every box, then save.", hint="", button="Save " + noun.lower(), cancel=back)
 
 
-@hr_bp.route("/departments")                                   # screen 13
+@hr_bp.route("/departments")
 def departments():
-    return render_template("hr/departments.html", page="13")
+    rows = list(mongo.db.departments.find().sort("name"))
+    for d in rows:
+        d["count"] = mongo.db.employees.count_documents({**ACTIVE, "department": d["name"]})
+    return render_template("hr/departments.html", departments=rows, page="13")
 
 
-@hr_bp.route("/departments/production", methods=["GET", "POST"])   # 14 and 15
-def department_edit():
-    if request.method == "POST":                # "Save department" was clicked
-        d = {**PRODUCTION, **request.form}      # sample + what you typed
-        return render_template("hr/org_result.html", page="15",
-            heading="Department saved", sub="The department record has been saved successfully.",
-            message=d["name"] + " department saved.",
-            lines=[("Department", d["name"]), ("Head", d["head"]),
-                   ("Status", d["status"]), ("Description", d["description"])],
-            buttons=[("Back to departments", "hr.departments")])
-    return render_template("hr/org_form.html", page="14", data=PRODUCTION, fields=DEPT_FIELDS,
-        heading="Department details",
-        sub="Sample department information is prefilled for this walkthrough.",
-        hint="The sample department is prefilled. Save to confirm the record.",
-        button="Save department", cancel="hr.departments")
+@hr_bp.route("/departments/add", methods=["GET", "POST"])
+@hr_bp.route("/departments/<id>", methods=["GET", "POST"])
+def department_edit(id=None):
+    return org_page("departments", DEPT_FIELDS, id, "Department", "hr.departments")
 
 
-@hr_bp.route("/departments/add", methods=["GET", "POST"])      # 16 and 17
-def department_add():
-    if request.method == "POST":
-        d = {**QUALITY, **request.form}
-        return render_template("hr/org_result.html", page="17", crumb="ORGANIZATION",
-            heading="Department created", sub=d["name"] + " is ready for position assignments.",
-            message=d["name"] + " department created.",
-            lines=[("Department", d["name"]), ("Head", d["head"]),
-                   ("Status", d["status"]), ("Purpose", d["description"])],
-            buttons=[("Create a position", "hr.position_add"), ("Back to departments", "hr.departments")])
-    return render_template("hr/org_form.html", page="16", crumb="ORGANIZATION",
-        data=QUALITY, fields=DEPT_FIELDS, heading="Create department",
-        sub="Define a new department for the company.",
-        hint="Sample fields are prefilled for this walkthrough.",
-        button="Create department", cancel="hr.departments")
-
-
-@hr_bp.route("/positions")                                     # screen 20
+@hr_bp.route("/positions")
 def positions():
-    return render_template("hr/positions.html", page="20")
+    return render_template("hr/positions.html", page="20",
+                           positions=list(mongo.db.positions.find().sort("title")))
 
 
-@hr_bp.route("/positions/packing-staff", methods=["GET", "POST"])  # 21 and 22
-def position_edit():
-    if request.method == "POST":
-        d = {**PACKING, **request.form}
-        return render_template("hr/org_result.html", page="22",
-            heading="Position saved", sub="The job position has been saved successfully.",
-            message=d["title"] + " position saved.",
-            lines=[("Position", d["title"]), ("Department", d["department"]),
-                   ("Pay type", d["pay_type"]), ("Base pay reference", d["base"])],
-            buttons=[("Back to positions", "hr.positions")])
-    return render_template("hr/org_form.html", page="21", data=PACKING, fields=POS_FIELDS,
-        heading="Position details", sub="Review the base pay reference for this job position.",
-        hint="Individual salary and allowances are maintained in each employee’s record.",
-        button="Save position", cancel="hr.positions")
-
-
-@hr_bp.route("/positions/add", methods=["GET", "POST"])        # 18 and 19
-def position_add():
-    if request.method == "POST":
-        d = {**ASSISTANT, **request.form}
-        return render_template("hr/org_result.html", page="19", crumb="ORGANIZATION",
-            heading="Position created", sub=d["title"] + " is ready for employee assignments.",
-            message=d["title"] + " position created.",
-            lines=[("Position", d["title"]), ("Department", d["department"]),
-                   ("Pay type", d["pay_type"]), ("Base pay reference", d["base"])],
-            buttons=[("Back to positions", "hr.positions"), ("Back to departments", "hr.departments")])
-    return render_template("hr/org_form.html", page="18", crumb="ORGANIZATION",
-        data=ASSISTANT, fields=POS_FIELDS, heading="Create position",
-        sub="Add a job position and its base pay reference.",
-        hint="Sample fields are prefilled for this walkthrough.",
-        button="Create position", cancel="hr.positions")
+@hr_bp.route("/positions/add", methods=["GET", "POST"])
+@hr_bp.route("/positions/<id>", methods=["GET", "POST"])
+def position_edit(id=None):
+    return org_page("positions", POS_FIELDS, id, "Position", "hr.positions")
 
 
 # ========== ATTENDANCE AND PAYROLL (screens 23 to 29) ==========
 @hr_bp.route("/attendance")                                   # screen 23
 def attendance():
-    return render_template("hr/attendance.html", page="23")
+    day = request.args.get("date") or datetime.now(MANILA).strftime("%Y-%m-%d")
+    return render_template("hr/attendance.html", page="23", day=day,
+                           records=list(mongo.db.attendance.find({"date": day}).sort("time_in")))
 
 @hr_bp.route("/attendance/ana")                               # screen 24
 def attendance_detail():
@@ -216,10 +290,9 @@ def profile():
 
 @hr_bp.route("/my-attendance", methods=["GET", "POST"])       # 31, 32, 33
 def my_attendance():
-    # The button sends action="in" or action="out". Opening the page sends nothing.
-    action = request.form.get("action")
-    page = {"in": "32", "out": "33"}.get(action, "31")
-    return render_template("hr/my_attendance.html", page=page, crumb="ATTENDANCE")
+    if request.method == "POST":
+        punch(request.form.get("action"))
+    return attendance_page("hr/layout.html", "31")
 
 @hr_bp.route("/my-payslips")                                  # 34
 def my_payslips():

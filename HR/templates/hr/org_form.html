@@ -1,5 +1,5 @@
 <!-- One form for screens 14, 16, 18 and 21. routes.py sends the words and data -->
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>{{ heading }}</h1>
 <p class="sub">{{ sub }}</p>

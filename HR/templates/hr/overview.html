@@ -1,9 +1,9 @@
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>Good morning, Lucia</h1>
 <p class="sub">Manage your people, attendance and payroll from one workspace.</p>
 <div class="stats">
-  <div class="card">Active employees<strong>58</strong>Across company departments</div>
+  <div class="card">Active employees<strong>{{ total }}</strong>Across company departments</div>
   <div class="card">Present today<strong>55</strong>3 absent · 2 late</div>
   <div class="card">Next payday<strong>Nov 30</strong>Kinsenas payroll</div>
 </div>

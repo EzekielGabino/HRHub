@@ -1,20 +1,10 @@
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>Departments</h1>
-<p class="sub">Maintain the company’s organizational structure.</p>
-<div class="card tall">
-  <h3>Company departments</h3>
-  <table>
-    <tr><th>Department</th><th>Head</th><th>Employees</th><th>Status</th></tr>
-    {% for name, head, count in [("Production","Luis Dela Cruz",24), ("Warehouse","Ramon Lim",10),
-        ("Sales","Mara Flores",12), ("Human Resources","Lucia Santos",4), ("Accounting","Ben Cruz",8)] %}
-    <tr><td>{{ name }}</td><td>{{ head }}</td><td>{{ count }}</td><td class="green">Active</td></tr>
-    {% endfor %}
-  </table>
-</div>
-<div class="actions indent" style="margin-bottom: 8px">
-  <a class="btn" href="{{ url_for('hr.department_edit') }}">Manage Production</a>
-  <a class="btn light" href="{{ url_for('hr.positions') }}">View job positions</a>
-</div>
-<div class="actions"><a class="btn" href="{{ url_for('hr.department_add') }}">Create department</a></div>
+<p class="sub">Click a name to edit it.</p>
+<div class="card tall"><table>
+  <tr><th>Department</th><th>Head</th><th>Employees</th><th>Status</th></tr>
+  {% for row in departments %}<tr><td><a class="green" href="{{ url_for('hr.department_edit', id=row._id) }}"><b>{{ row.name }}</b></a></td><td>{{ row.head }}</td><td>{{ row.count }}</td><td>{{ row.status }}</td></tr>{% endfor %}
+</table></div>
+<div class="actions"><a class="btn" href="{{ url_for('hr.department_edit') }}">Create department</a><a class="btn light" href="{{ url_for('hr.positions') }}">View job positions</a></div>
 {% endblock %}

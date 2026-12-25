@@ -1,5 +1,5 @@
 <!-- One page, three states: 31 = not clocked in, 32 = clocked in, 33 = done -->
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>{{ {"31": "My attendance", "32": "You’re clocked in", "33": "Your workday is complete"}[page] }}</h1>
 <p class="sub">{{ {"31": "Your attendance record for November 2026.", "32": "Your attendance has been recorded successfully.",

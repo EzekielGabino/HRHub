@@ -1,5 +1,5 @@
 <!-- One success page for screens 15, 17, 19 and 22 -->
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>{{ heading }}</h1>
 <p class="sub">{{ sub }}</p>

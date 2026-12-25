@@ -1,4 +1,4 @@
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>Employee attendance details</h1>
 <p class="sub">Review attendance, late, undertime and overtime totals.</p>

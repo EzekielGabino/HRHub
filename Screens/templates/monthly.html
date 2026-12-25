@@ -1,0 +1,4 @@
+{% extends layout %}{% block content %}<h1>Monthly attendance</h1>
+<form class="actions"><input type="month" name="month" value="{{ month }}"><button class="btn">View</button></form>
+<div class="card"><table><tr><th>Name</th><th>Days</th><th>Late (min)</th><th>Undertime</th><th>Overtime</th></tr>
+{% for r in rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</table></div>{% endblock %}

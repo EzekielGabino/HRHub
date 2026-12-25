@@ -1,4 +1,4 @@
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>My payslips</h1>
 <p class="sub">Your kinsenas payslips, organized by pay period.</p>

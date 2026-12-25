@@ -1,17 +1,15 @@
 # Employee/routes.py - one function per page of the Employee side
 from flask import Blueprint, render_template, request, redirect, url_for
 
+from backend import attendance_page, punch, state
+
 # All addresses here start with /employee
 employee_bp = Blueprint("employee", __name__, url_prefix="/employee",
                         template_folder="templates", static_folder="static")
 
-# Temporary memory instead of a database. It resets when you restart the app.
-# "none" = not clocked in, "in" = clocked in, "done" = clocked out
-today = {"clock": "none"}
-
-
 @employee_bp.route("/")                        # screens 02, 06, 08
 def overview():
+    today = {"clock": state()}             # from the database
     page = {"none": "02", "in": "06", "done": "08"}[today["clock"]]
     return render_template("employee/overview.html", page=page, clock=today["clock"])
 
@@ -23,15 +21,13 @@ def profile():
 
 @employee_bp.route("/attendance")              # screens 04, 05, 07
 def attendance():
-    page = {"none": "04", "in": "05", "done": "07"}[today["clock"]]
-    return render_template("employee/attendance.html", page=page,
-                           clock=today["clock"], crumb="ATTENDANCE")
+    return attendance_page("employee/layout.html", "04")
 
 
-@employee_bp.route("/clock", methods=["POST"])  # the Clock in / Clock out buttons
+@employee_bp.route("/clock", methods=["POST"])
 def clock():
-    today["clock"] = "in" if request.form["action"] == "in" else "done"
-    return redirect(url_for("employee.attendance"))   # then show the result
+    punch(request.form["action"])
+    return redirect(url_for("employee.attendance"))
 
 
 @employee_bp.route("/payslips")                # screen 09
@@ -51,5 +47,4 @@ def payslip_print():
 
 @employee_bp.route("/sign-out")
 def sign_out():
-    today["clock"] = "none"                    # start the demo again
     return redirect(url_for("index"))

@@ -1,0 +1,12 @@
+{% extends layout %}
+{% from "profile_parts.html" import avatar, info %}
+{% block content %}<h1>My profile</h1>
+{% for m in get_flashed_messages() %}<p>{{ m }}</p>{% endfor %}
+<div class="profile">
+  <div class="who">{{ avatar(session.name, session.employee_no) }}
+    <div><h2>{{ session.name }}</h2><p>{{ session.role }}{% if p.position %} · {{ p.position }}{% endif %}</p></div></div>
+  {{ info([("Sign-in email", session.email), ("Employee no.", p.employee_no), ("Department", p.department),
+           ("Employment status", p.status), ("Phone", p.phone), ("Emergency contact", p.emergency), ("Hire date", p.hire_date)]) }}
+  {% if session.employee_no %}<form class="upload" method="post" enctype="multipart/form-data" action="{{ url_for('screens.photo', no=session.employee_no) }}">
+    <input type="file" name="photo" accept="image/png,image/jpeg" required><button class="btn">Upload photo</button></form>{% endif %}
+</div>{% endblock %}

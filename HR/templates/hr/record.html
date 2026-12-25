@@ -1,22 +1,23 @@
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
+{% from "profile_parts.html" import avatar, info %}
 {% block content %}
-<h1>{{ "Employee changes saved" if saved else "Employee record" }}</h1>
-<p class="sub">{{ "The employee record has been updated successfully." if saved else "Digital 201 file · personal, job and emergency contact information." }}</p>
-<div class="card tall">
-  <h2>{{ p.short }}</h2>
-  <p class="green">EMP-024 · Active · {{ p.job.split('/')[0] }} employee</p>
-  <div class="two">
-    <div>PERSONAL INFORMATION<br><br>{{ p.name }}<br>{{ p.email }}<br>{{ p.phone }}<br>Laoag City, Ilocos Norte</div>
-    <div>EMPLOYMENT INFORMATION<br><br>{{ p.dept.replace(' / ', ' · ') }}<br>
-      Hired {{ p.job.split('/')[-1].strip().replace('Jan ', 'January ') }}<br>
-      Daily rate: {{ p.pay.split('/')[-1] }} · Allowance: {{ p.allowance }}<br>Emergency: {{ p.emergency }}</div>
-  </div>
-  <p class="muted">{{ "Changes saved. Ana’s employee record is up to date." if saved else "Digital 201 file · Last reviewed November 23, 2026" }}</p>
+<h1>Employee record</h1>
+<p class="sub">Digital 201 file · personal, job and emergency contact information.</p>
+{% for m in get_flashed_messages() %}<p>{{ m }}</p>{% endfor %}
+<div class="profile">
+  <div class="who">{{ avatar(p.name, p.employee_no) }}
+    <div><h2>{{ p.name }}</h2><p>{{ p.employee_no }} · {{ "Archived" if p.archived else "Active" }} · {{ p.status }}</p></div></div>
+  {{ info([("Work email", p.email), ("Phone", p.phone), ("Emergency contact", p.emergency), ("Department", p.department),
+           ("Position", p.position), ("Hire date", p.hire_date), ("Shift start", p.shift_start or "Company hours"),
+           ((p.pay_type or "Daily") ~ " rate", "₱{:,.2f}".format(p.daily_rate or 0)),
+           ("Allowance", "₱{:,.2f}".format(p.allowance or 0))]) }}
+  <form class="upload" method="post" enctype="multipart/form-data" action="{{ url_for('screens.photo', no=p.employee_no) }}">
+    <input type="file" name="photo" accept="image/png,image/jpeg" required><button class="btn">Upload photo</button></form>
 </div>
 <div class="actions">
-  <a class="btn" href="{{ url_for('hr.edit') }}">Edit employee</a>
-  <a class="btn light" href="{{ url_for('hr.documents') }}">Documents</a>
-  <a class="btn light" href="{{ url_for('hr.archive') }}">Archive employee</a>
+  <a class="btn" href="{{ url_for('hr.edit', id=p._id) }}">Edit employee</a>
+  <a class="btn light" href="{{ url_for('screens.documents', no=p.employee_no) }}">Documents</a>
+  {% if not p.archived %}<a class="btn light" href="{{ url_for('hr.archive', id=p._id) }}">Archive employee</a>{% endif %}
   <a class="btn light" href="{{ url_for('hr.directory') }}">Back to employees</a>
 </div>
 {% endblock %}

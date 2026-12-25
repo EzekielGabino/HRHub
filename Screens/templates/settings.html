@@ -1,0 +1,4 @@
+{% extends layout %}{% block content %}
+<h1>System settings</h1><form method="post" class="card">Start <input type="time" name="start" value="{{ s.start }}" required>
+End <input type="time" name="end" value="{{ s.end }}" required> <button class="btn">Save</button></form>
+{% endblock %}

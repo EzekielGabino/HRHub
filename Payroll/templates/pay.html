@@ -1,0 +1,9 @@
+{% extends layout %}{% block content %}<main style="padding:24px;overflow-x:auto">
+<h1>{{ "Payroll" if staff else "My payslips" }}</h1><p><a href="javascript:history.back()">Back</a> · <a href="/">Sign out</a></p>
+{% if staff %}<form method="post"><input type="month" name="month" value="{{ today.strftime('%Y-%m') }}" required>
+<select name="half"><option value="1">1-15</option><option value="2">16-end</option></select>
+<button class="btn">Run payroll</button></form>{% endif %}
+<div class="scroll"><table><tr>{% for h in ["Period","Name","Days","Basic","OT","Night","Late/UT","Allowance","SSS","PhilHealth","Pag-IBIG","Tax","Net","PDF"] %}<th>{{h}}</th>{% endfor %}</tr>
+{% for r in rows %}<tr><td>{{r.period}}</td><td>{{r.name}}</td><td>{{r.days}}</td>{% for k in ["basic","overtime","night","late_undertime","allowance","sss","philhealth","pagibig","tax","net"] %}<td>{{ "{:,.2f}".format(r.get(k, 0)) }}</td>{% endfor %}<td><a class="btn" href="{{ url_for('pay.pdf', id=r._id) }}">PDF</a></td></tr>
+{% else %}<tr><td colspan="12">No payslips yet.</td></tr>{% endfor %}</table></div>
+</main>{% endblock %}

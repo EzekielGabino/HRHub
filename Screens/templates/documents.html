@@ -1,0 +1,4 @@
+{% extends layout %}{% block content %}
+<h1>Documents · {{ no }}</h1>{% for m in get_flashed_messages() %}<p>{{ m }}</p>{% endfor %}<form method="post" enctype="multipart/form-data" class="card"><input type="file" name="file" required> <button class="btn">Upload</button> PDF, JPG or PNG up to 2 MB</form>
+<ul>{% for d in docs %}<li><a href="{{ url_for("screens.file", id=d._id) }}">{{ d.name }}</a></li>{% else %}<li>No documents yet.</li>{% endfor %}</ul>
+{% endblock %}

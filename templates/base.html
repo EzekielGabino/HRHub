@@ -8,6 +8,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <!-- connects your design (HR/static/hr.css) -->
     <link rel="stylesheet" href="{{ url_for('hr.static', filename='hr.css') }}">
+<style>
+main table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+main th { background: #123d32; color: #fff; text-align: left; padding: 11px 12px; white-space: nowrap; }
+main td { padding: 11px 12px; border-bottom: 1px solid #e3e9e6; text-align: left; color: #1d2b26; }
+main tbody tr:nth-child(even) td { background: #f5f8f6; }
+main tbody tr:hover td { background: #e8f1ed; }
+.scroll, main .card:has(table) { overflow-x: auto; height: auto; }
+.profile { background: #fff; color: #1d2b26; border: 1px solid #e3e9e6; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+.who { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.avatar { position: relative; width: 104px; height: 104px; border-radius: 50%; background: #2a5447; color: #fff;
+  display: grid; place-items: center; font-size: 36px; font-weight: 700; overflow: hidden; flex: none; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.who h2 { margin: 0 0 4px; } .who p { margin: 0; color: #5b6b65; }
+.info { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 22px; }
+.info div { border-top: 1px solid #e3e9e6; padding-top: 10px; overflow-wrap: anywhere; }
+.info small { display: block; color: #5b6b65; font-size: 12px; margin-bottom: 3px; }
+.upload { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 20px; }
+</style>
 </head>
 
 <body>

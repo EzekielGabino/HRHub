@@ -1,0 +1,3 @@
+{% macro avatar(name, no) %}<div class="avatar">{{ (name or "?")[0]|upper }}
+{% if no %}<img src="{{ url_for('screens.photo', no=no) }}" alt="" onerror="this.remove()">{% endif %}</div>{% endmacro %}
+{% macro info(rows) %}<div class="info">{% for label, value in rows %}<div><small>{{ label }}</small>{{ value or "—" }}</div>{% endfor %}</div>{% endmacro %}

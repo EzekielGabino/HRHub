@@ -1,4 +1,4 @@
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>Payroll released</h1>
 <p class="sub">Step 3 of 3 · Payslips are available for the selected pay period.</p>

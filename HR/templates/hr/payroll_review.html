@@ -1,4 +1,4 @@
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>Review payroll</h1>
 <p class="sub">Step 2 of 3 · Verify earnings and statutory deductions before release.</p>

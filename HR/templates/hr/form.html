@@ -1,21 +1,27 @@
-<!-- One form used by BOTH "Add employee" and "Edit employee" -->
-{% extends "hr/layout.html" %}
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
 {% block content %}
 <h1>{{ "Add employee" if adding else "Edit employee" }}</h1>
-<p class="sub">{{ "Create a new digital 201 file for your workforce." if adding else "Review the sample information, then save your changes." }}</p>
+<p class="sub">{{ "Create a new digital 201 file." if adding else "Update the information, then save." }}</p>
 <form method="post">
   <div class="card two">
-    {% for key, label in [("name","Full name"), ("email","Work email"), ("phone","Phone number"), ("emergency","Emergency contact"),
-        ("dept","Department / Position"), ("job","Employment / Hire date"), ("pay","Pay type / Base rate"), ("allowance","Allowance per pay period")] %}
-      <!-- name="..." is how Flask reads the value: request.form["name"] -->
-      <label>{{ label }}<input name="{{ key }}" value="{{ p[key] }}" required></label>
+    {% for key, label, type, need in [("name","Full name","text",true), ("email","Work email","email",false),
+        ("phone","Phone number","text",false), ("emergency","Emergency contact","text",false),
+        ("hire_date","Hire date","date",false), ("shift_start","Shift start (blank = company hours)","time",false), ("daily_rate","Base rate (₱)","number",true),
+        ("allowance","Allowance per pay period (₱)","number",false)] %}
+    <label>{{ label }}<input type="{{ type }}" name="{{ key }}" value="{{ p.get(key, '') }}" {{ 'required' if need }} {% if type == "number" %}min="0" step="0.01"{% endif %}></label>
     {% endfor %}
-    <p class="muted">Sample fields are prefilled. This walkthrough demonstrates the review-and-save journey.</p>
+    {% for key, label, choices in [("department","Department",departments), ("position","Position",positions),
+        ("status","Employment status",["Regular","Probationary"]), ("pay_type","Pay type",["Daily","Monthly"])] %}
+    <label>{{ label }}<select name="{{ key }}" required>
+      {% if p.get(key) and p[key] not in choices %}<option selected>{{ p[key] }}</option>{% endif %}
+      {% for c in choices %}<option {{ 'selected' if p.get(key) == c }}>{{ c }}</option>{% endfor %}
+    </select></label>
+    {% endfor %}
   </div>
   {% if adding %}{% include "hr/send_login.html" %}{% endif %}
   <div class="actions">
     <button class="btn">{{ "Create employee" if adding else "Save changes" }}</button>
-    <a class="btn light" href="{{ url_for('hr.directory') if adding else url_for('hr.record') }}">Cancel</a>
+    <a class="btn light" href="{{ url_for('hr.directory') if adding else url_for('hr.record', id=p._id) }}">Cancel</a>
   </div>
 </form>
 {% endblock %}

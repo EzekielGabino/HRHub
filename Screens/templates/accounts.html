@@ -1,0 +1,11 @@
+{% extends layout %}{% block content %}
+<h1>User accounts</h1><p>{{ message }}</p>
+{% for u in users + [{}] %}<form method="post" class="card"><b>{{ "Edit" if u else "New account" }}</b>
+<input name="name" placeholder="Name" value="{{ u.name }}" required>
+<input name="email" type="email" placeholder="Email" value="{{ u.email }}" {{ "readonly" if u }} required>
+<input name="employee_no" placeholder="EMP-000" value="{{ u.employee_no }}">
+<select name="role">{% for r in roles %}<option {{ "selected" if u.role == r }}>{{ r }}</option>{% endfor %}</select>
+<input name="password" type="password" placeholder="New temporary password">
+<label><input type="checkbox" name="active" {{ "checked" if not u or u.active }}> Active</label>
+<button class="btn">Save</button></form>{% endfor %}
+{% endblock %}

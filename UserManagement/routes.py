@@ -1,41 +1,41 @@
 # UserManagement/routes.py - the login page
-from flask import Blueprint, render_template, request, redirect, url_for
+from itsdangerous import BadData, URLSafeTimedSerializer
+from flask import Blueprint, abort, current_app, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
+
+from db import mongo
+from services import send_email
 
 users_bp = Blueprint("users", __name__, url_prefix="/login",
                      template_folder="templates", static_folder="static")
 
-# SAMPLE ACCOUNTS (no database yet). Never use this password in a real system.
-SAMPLE_PASSWORD = "Sample@12345"
+# role in the address : (role name, slogan, page after login)
+ROLES = {"admin": ("Admin", "Full control. Clear roles. One system.", "admin.overview"),
+         "hr": ("HR Officer", "Company-wide HR records.", "hr.overview"),
+         "manager": ("Manager", "Your team, at a glance.", "manager.overview"),
+         "employee": ("Employee", "Your workday and payslips in one place.", "employee.overview")}
 
-# role in the address : (email, role name, text at the bottom left, page after login)
-ROLES = {
-    "admin":    ("miguel.ramos@ilocandiapamilya.ph", "Admin",
-                 "Full control. Clear roles. One system.", "admin.overview"),
-    "hr":       ("lucia.santos@ilocandiapamilya.ph", "HR Officer",
-                 "Company-wide HR records.", "hr.overview"),
-    "manager":  ("luis.delacruz@ilocandiapamilya.ph", "Manager",
-                 "Your team, at a glance.", "manager.overview"),
-    "employee": ("ana.reyes@ilocandiapamilya.ph", "Employee",
-                 "Your workday and payslips in one place.", "employee.overview"),
-}
 
-# Passwords are stored "hashed" (scrambled), never as plain text
-PASSWORD_HASHES = {role: generate_password_hash(SAMPLE_PASSWORD) for role in ROLES}
+def signer():                       # makes reset links that cannot be faked
+    return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="reset")
 
 
 @users_bp.route("/<role>", methods=["GET", "POST"])   # /login/admin, /login/hr, ...
 def login(role):
     if role not in ROLES:
         return redirect(url_for("index"))
-    email, name, slogan, next_page = ROLES[role]
-    message = ""
-    typed_email = email                       # prefilled, like the design
-
-    if request.method == "POST":              # the Sign in button was clicked
+    name, slogan, next_page = ROLES[role]
+    message, typed_email = "", ""
+    if request.method == "POST":
         typed_email = request.form["email"].strip().lower()
-        password_ok = check_password_hash(PASSWORD_HASHES[role], request.form["password"])
-        if typed_email == email and password_ok:
+        user = mongo.db.users.find_one({"email": typed_email, "role": name, "active": True})
+        if user and check_password_hash(user["password_hash"], request.form["password"]):
+            session.clear()
+            session.update(email=user["email"], role=name, name=user["name"],
+                           employee_no=user.get("employee_no"),
+                           must_change=user.get("must_change", False))
+            if session["must_change"]:
+                return redirect(url_for("users.new_password", role=role))
             if next_page:
                 return redirect(url_for(next_page))
             message = "Signed in. The Admin screens are not built yet."
@@ -43,33 +43,58 @@ def login(role):
             message = "Wrong email or password. Please try again."
 
     return render_template("usermanagement/login.html", role=role, name=name, slogan=slogan,
-                           email=typed_email, password=SAMPLE_PASSWORD, message=message)
+                           email=typed_email, password="", message=message)
 
 
 @users_bp.route("/<role>/forgot", methods=["GET", "POST"])   # reset password, check inbox
 def forgot(role):
     if role not in ROLES:
         return redirect(url_for("index"))
-    email, name, slogan, _ = ROLES[role]
-    if role == "admin":                        # text used in the Admin reset design
-        slogan = "Your profile. Your time. Your payslips."
-    sent = request.method == "POST"            # "Send reset link" was clicked
+    name, slogan, _ = ROLES[role]
+    email, sent = "", request.method == "POST"
     if sent:
         email = request.form["email"].strip().lower()
+        user = mongo.db.users.find_one({"email": email, "role": name, "active": True})
+        if user:       # same screen either way, so strangers cannot test emails
+            token = signer().dumps([email, user["password_hash"][-12:]])
+            link = url_for("users.reset", token=token, _external=True)
+            send_email(email, "Reset your HRHub password", f"Open within 30 minutes:\n{link}")
     return render_template("usermanagement/forgot.html", role=role, name=name,
                            slogan=slogan, email=email, sent=sent)
+
+
+@users_bp.route("/reset/<token>")
+def reset(token):
+    try:
+        email, stamp = signer().loads(token, max_age=1800)
+    except BadData:
+        abort(400)
+    user = mongo.db.users.find_one({"email": email, "active": True})
+    if not user or user["password_hash"][-12:] != stamp:      # link works only once
+        abort(400)
+    role = next(k for k, v in ROLES.items() if v[0] == user["role"])
+    session.clear()
+    session.update(email=email, role=user["role"], name=user["name"], must_change=True)
+    return redirect(url_for("users.new_password", role=role))
 
 
 @users_bp.route("/<role>/new-password", methods=["GET", "POST"])   # first sign-in
 def new_password(role):
     if role not in ROLES:
         return redirect(url_for("index"))
-    name, slogan = ROLES[role][1], ROLES[role][2]
+    name, slogan = ROLES[role][0], ROLES[role][1]
     done, message = False, ""
+    if session.get("role") != name:            # must be signed in first
+        return redirect(url_for("users.login", role=role))
     if request.method == "POST":
-        done = request.form["new"] == request.form["confirm"]
-        if not done:
-            message = "The passwords do not match. Type them again."
+        password = request.form["new"]
+        done = password == request.form["confirm"] and len(password) >= 8
+        if done:
+            mongo.db.users.update_one({"email": session["email"]}, {"$set": {
+                "password_hash": generate_password_hash(password), "must_change": False}})
+            session.clear()
+        else:
+            message = "Passwords must match and have at least 8 characters."
     return render_template("usermanagement/new_password.html", role=role, name=name,
                            slogan=slogan, done=done, message=message)
 

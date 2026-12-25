@@ -1,0 +1,4 @@
+{% extends layout %}{% block content %}
+<h1>Welcome, {{ session.name }}</h1>{% for k, v in cards.items() %}<div class="card"><b>{{ v }}</b><br>{{ k }}</div>{% endfor %}
+<a class="btn" href="{{ url_for(area ~ ".my_attendance" if area in ["admin","hr"] else area ~ ".attendance") }}">Clock in / out</a>
+{% endblock %}
