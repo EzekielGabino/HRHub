@@ -1,7 +1,11 @@
-{% block head %}
-    <title>Flask for Python</title>
-{% endblock %}
-
+{% extends "base.html" %}
 {% block body %}
-    <h1>Welcome to Flask for Python</h1>
+<div class="start">
+  <h1>HRHub</h1>
+  <p>Ilocandia Pamilya Foods, Inc.</p>
+  <a class="btn" href="{{ url_for('users.login', role='admin') }}">Admin</a>
+  <a class="btn light" href="{{ url_for('users.login', role='hr') }}">HR Officer</a>
+  <a class="btn light" href="{{ url_for('users.login', role='manager') }}">Manager</a>
+  <a class="btn light" href="{{ url_for('users.login', role='employee') }}">Employee</a>
+</div>
 {% endblock %}

@@ -1,0 +1,19 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>Good morning, Miguel</h1>
+<p class="sub">Manage your people, attendance and payroll from one workspace.</p>
+<div class="stats">
+  <div class="card">Active employees<strong>58</strong>Across company departments</div>
+  <div class="card">Present today<strong>55</strong>3 absent · 2 late</div>
+  <div class="card">Next payday<strong>Nov 30</strong>Kinsenas payroll</div>
+</div>
+<div class="card">
+  <h3>Your administration workflow</h3>
+  <div class="step"><i>01</i><div><b>Provision role-based access</b><span>Create and maintain user accounts.</span></div>
+    <a class="btn" href="{{ url_for('admin.accounts') }}">User accounts</a></div>
+  <div class="step"><i>02</i><div><b>Oversee HR operations</b><span>Review employees, attendance and payroll.</span></div>
+    <a class="btn" href="{{ url_for('admin.directory') }}">Employees</a></div>
+  <div class="step"><i>03</i><div><b>Maintain organization settings</b><span>Set work hours and the kinsenas schedule.</span></div>
+    <a class="btn" href="{{ url_for('admin.settings') }}">System settings</a></div>
+</div>
+{% endblock %}

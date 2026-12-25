@@ -1,0 +1,14 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>Document preview</h1>
+<p class="sub">Employee information sheet · Ana Reyes</p>
+<div class="card tall">
+  <h3>EMPLOYEE INFORMATION SHEET</h3>
+  <p class="muted">Ilocandia Pamilya Foods, Inc. · Digital 201 file</p>
+  <p>Employee: Ana Marie Reyes<br>Employee number: EMP-024<br>Department / Position: Production / Packing staff<br>
+  Employment status: Regular<br>Date hired: January 15, 2024<br>Contact: +63 917 555 0124<br>
+  Emergency contact: Maria Reyes · +63 918 555 0194<br>Address: Laoag City, Ilocos Norte</p>
+  <p class="muted">Confidential employee record · Authorized HR and Admin access only</p>
+</div>
+<div class="actions"><a class="btn light" href="{{ url_for('admin.documents') }}">Back to documents</a></div>
+{% endblock %}

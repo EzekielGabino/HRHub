@@ -1,0 +1,42 @@
+{% extends "manager/layout.html" %}
+{% block content %}
+<h1>Good morning, Luis</h1>
+<p class="sub">Your workday, attendance and payslips in one place.</p>
+<div class="stats">
+  <div class="card">Attendance this month<strong>18 days</strong>17 on time · 1 late</div>
+  <div class="card">Current pay period<strong>Nov 16–30</strong>Next payday · November 30</div>
+  <div class="card">Employment status<strong>Regular</strong>Production · Production supervisor</div>
+</div>
+<div class="cols">
+  <div class="card">
+    <h3>Today’s attendance</h3>
+    <span class="tag">{{ {"none": "Not clocked in", "in": "Clocked in", "done": "Completed"}[clock] }}</span>
+    <div class="big">{{ {"none": "08:00 AM – 05:00 PM", "in": "Time in · 07:58 AM", "done": "07:58 AM – 05:02 PM"}[clock] }}</div>
+    <div class="hint">Monday, November 23 · Production floor</div>
+    <div class="actions">
+      {% if clock == "done" %}
+        <a class="btn" href="{{ url_for('manager.attendance') }}">View today’s record</a>
+      {% else %}
+        <form method="post" action="{{ url_for('manager.clock') }}">
+          <button class="btn" name="action" value="{{ 'in' if clock == 'none' else 'out' }}">{{ "Clock in" if clock == "none" else "Clock out" }}</button>
+        </form>
+      {% endif %}
+      <a class="btn light" href="{{ url_for('manager.attendance') }}">View attendance</a>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Latest payslip</h3>
+    <div class="hint">November 1–15, 2026</div>
+    <div class="money">₱8,725.00</div>
+    <a class="btn wide" href="{{ url_for('manager.payslip') }}">View payslip</a>
+  </div>
+</div>
+<div class="card team">
+  <h3>Your team, at a glance.</h3>
+  <div class="hint">24 employees  ·  23 present today  ·  1 late  ·  1 absent</div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('manager.team_attendance') }}">Review team attendance</a>
+    <a class="btn light" href="{{ url_for('manager.directory') }}">Open team directory</a>
+  </div>
+</div>
+{% endblock %}

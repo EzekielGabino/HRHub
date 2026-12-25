@@ -1,0 +1,20 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>Employee attendance details</h1>
+<p class="sub">Review attendance, late, undertime and overtime totals.</p>
+<div class="card">
+  <h3>Ana Reyes · November 1–15, 2026</h3>
+  <table>
+    <tr><th>Date / totals</th><th>Time in</th><th>Time out</th><th>Late / OT</th></tr>
+    {% for a, b, c, d in [("Nov 3, 2026","07:55 AM","05:00 PM","0 / 0 min"), ("Nov 4, 2026","08:12 AM","05:00 PM","12 / 0 min"),
+        ("Nov 5, 2026","07:56 AM","06:00 PM","0 / 60 min"), ("Period total","13 paid days","Undertime: 0","Late: 12 / OT: 240 min")] %}
+    <tr><td>{{ a }}</td><td>{{ b }}</td><td>{{ c }}</td><td class="green">{{ d }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<p class="sub">Payroll input: 13 days × ₱650.00 = ₱8,450.00 basic pay.<br>Approved overtime: ₱650.00 · Late/absence adjustment: ₱100.00.</p>
+<div class="actions">
+  <a class="btn" href="{{ url_for('admin.payroll') }}">Prepare payroll</a>
+  <a class="btn light" href="{{ url_for('admin.attendance') }}">Back to attendance</a>
+</div>
+{% endblock %}

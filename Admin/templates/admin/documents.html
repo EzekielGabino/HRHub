@@ -1,0 +1,21 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>Employee documents</h1>
+<p class="sub">Review and attach basic documents to the employee’s 201 file.</p>
+<div class="card">
+  <h3>Ana Reyes · 201 file documents</h3>
+  <table>
+    <tr><th>Document</th><th>Category</th><th>Uploaded</th><th>Status</th></tr>
+    <tr><td>Employee information sheet</td><td>Personal record</td><td>Jan 15, 2024</td><td class="green">Available</td></tr>
+    <tr><td>Employment contract</td><td>Employment</td><td>Jan 15, 2024</td><td class="green">Available</td></tr>
+  </table>
+</div>
+<div class="actions indent"><a class="btn" href="{{ url_for('admin.preview') }}">Preview information sheet</a></div>
+<div class="card">
+  <h3>Attach a basic document</h3>
+  <p class="muted">This walkthrough uses a sample information sheet; no local document is uploaded.</p>
+  <form method="post"><button class="btn">Use sample document</button></form>
+  {% if attached %}<p class="green">Sample document selected.</p>{% endif %}
+</div>
+<div class="actions"><a class="btn light" href="{{ url_for('admin.record') }}">Back to employee</a></div>
+{% endblock %}

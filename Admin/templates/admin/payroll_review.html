@@ -1,0 +1,23 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>Review payroll</h1>
+<p class="sub">Step 2 of 3 · Verify earnings and statutory deductions before release.</p>
+<div class="card">
+  <h3>Payroll calculation · Ana Reyes</h3>
+  <table>
+    <tr><th>Component</th><th>Earnings</th><th>Deductions</th><th>Notes</th></tr>
+    {% for a, b, c, d in [("Basic pay","₱8,450.00","—","13 days × ₱650.00"),
+        ("Overtime + allowance","₱1,150.00","—","₱650.00 + ₱500.00"),
+        ("SSS / PhilHealth / Pag-IBIG","—","₱775.00","₱450 + ₱225 + ₱100"),
+        ("Late / absent + tax","—","₱100.00","Tax: ₱0.00"),
+        ("TOTAL / NET PAY","₱9,600.00","₱875.00","NET: ₱8,725.00")] %}
+    <tr><td>{{ a }}</td><td>{{ b }}</td><td>{{ c }}</td><td class="green">{{ d }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<p class="sub">Review complete · sample statutory values shown for this walkthrough.</p>
+<form method="post" action="{{ url_for('admin.payroll_released') }}" class="actions">
+  <button class="btn">Release payroll</button>
+  <a class="btn light" href="{{ url_for('admin.payroll') }}">Back to payroll setup</a>
+</form>
+{% endblock %}

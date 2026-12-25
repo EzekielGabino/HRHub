@@ -1,0 +1,17 @@
+{% extends "manager/layout.html" %}
+{% block content %}
+<h1>My profile</h1>
+<p class="sub">Your personal and employment information.</p>
+<div class="card" style="min-height: 557px">
+  <span class="tag">Active · Regular</span>
+  <h2>Luis Dela Cruz</h2>
+  <div class="hint">EMP-008  ·  Production  ·  Production supervisor</div>
+  <div class="two three">
+    <div><div class="caps">PERSONAL INFORMATION</div>Luis Miguel Dela Cruz<br>luis.delacruz@ilocandiapamilya.ph<br>+63 917 555 0124<br>Laoag City, Ilocos Norte</div>
+    <div><div class="caps">EMPLOYMENT DETAILS</div>Department: Production<br>Position: Production supervisor<br>Hire date: January 15, 2024<br>Pay type: Daily · ₱650.00 / day</div>
+    <div><div class="caps">EMERGENCY CONTACT</div>Elena Dela Cruz · Mother<br>+63 918 555 0194<br>Laoag City, Ilocos Norte</div>
+  </div>
+  <p class="muted" style="margin-top: 140px">Your profile is read-only. HR maintains your employment and contact details.</p>
+</div>
+<div class="actions"><a class="btn light" href="{{ url_for('manager.overview') }}">Back to overview</a></div>
+{% endblock %}

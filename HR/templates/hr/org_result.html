@@ -1,0 +1,16 @@
+<!-- One success page for screens 15, 17, 19 and 22 -->
+{% extends "hr/layout.html" %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<p class="sub">{{ sub }}</p>
+<div class="card" style="min-height: 310px">
+  <h2 class="green">{{ message }}</h2>
+  <p>{% for label, value in lines %}{{ label }}: {{ value }}<br>{% endfor %}</p>
+</div>
+<div class="actions">
+  {% for text, target in buttons %}
+  <!-- the first button is green, the others are white -->
+  <a class="btn {{ 'light' if not loop.first }}" href="{{ url_for(target) }}">{{ text }}</a>
+  {% endfor %}
+</div>
+{% endblock %}

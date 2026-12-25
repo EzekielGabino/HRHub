@@ -1,0 +1,18 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>My payslips</h1>
+<p class="sub">Your kinsenas payslips, organized by pay period.</p>
+<div class="card clock">
+  <div><h2>Kinsenas payroll</h2><div class="hint">Payslips are issued on the 15th and 30th of each month.</div></div>
+  <span class="tag">Up to date</span>
+</div>
+<div class="card">
+  <h3>Available payslips</h3>
+  <table>
+    <tr><th>Pay period</th><th>Pay date</th><th>Net pay</th><th>Status</th></tr>
+    <tr><td><b>Nov 1–15, 2026</b></td><td>Nov 15, 2026</td><td>₱8,725.00</td><td class="green">Released</td></tr>
+  </table>
+</div>
+<div class="actions indent"><a class="btn" href="{{ url_for('admin.my_payslip') }}">View November payslip</a></div>
+<p class="sub">Select your available payslip to review earnings, deductions and net pay.</p>
+{% endblock %}

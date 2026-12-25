@@ -1,0 +1,20 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>User accounts</h1>
+<p class="sub">Create, review and deactivate role-based access to HRHub.</p>
+<div class="card tall">
+  <h3>Accounts and role assignments</h3>
+  <table>
+    <tr><th>User</th><th>Employee ID</th><th>Role</th><th>Status</th></tr>
+    {% for name, id, role in [("Miguel Ramos","EMP-001","Admin"), ("Lucia Santos","EMP-003","HR Officer"),
+        ("Luis Dela Cruz","EMP-008","Manager"), ("Marco Santos","EMP-031","Employee")] %}
+    <tr><td>{{ name }}</td><td>{{ id }}</td><td>{{ role }}</td><td class="green">Active</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="actions indent">
+  <a class="btn" href="{{ url_for('admin.edit_account') }}">Manage Marco Santos</a>
+  <a class="btn" href="{{ url_for('admin.create_account') }}">Create user account</a>
+</div>
+<p class="sub">Admin: full system control · HR: company HR operations<br>Manager: team records only · Employee: own profile, attendance and payslips</p>
+{% endblock %}

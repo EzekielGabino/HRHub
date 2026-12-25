@@ -1,0 +1,20 @@
+{% extends "hr/layout.html" %}
+{% block content %}
+<h1>Employee directory</h1>
+<p class="sub">Maintain your workforce’s records and employment details.</p>
+<div class="card tall">
+  <h3>Employees · sample directory</h3>
+  <table>
+    <tr><th>Employee</th><th>Department</th><th>Position</th><th>Status</th></tr>
+    {% for name, job in [("Ana Reyes · EMP-024", "Packing staff"), ("Marco Santos · EMP-031", "Machine operator"),
+                         ("Carla Ramos · EMP-042", "Quality inspector"), ("Luis Dela Cruz · EMP-008", "Supervisor")] %}
+    <tr><td>{{ name }}</td><td>Production</td><td>{{ job }}</td><td class="green">Active</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="actions indent">
+  <a class="btn" href="{{ url_for('hr.record') }}">View Ana Reyes</a>
+  <a class="btn" href="{{ url_for('hr.add') }}">Add employee</a>
+</div>
+<p class="sub">Sample directory · open Ana’s record to review, edit, archive or manage documents.</p>
+{% endblock %}

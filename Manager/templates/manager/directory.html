@@ -1,0 +1,20 @@
+{% extends "manager/layout.html" %}
+{% block content %}
+<h1>Your Production team</h1>
+<p class="sub">Your department’s employee directory. Employee changes are managed by HR.</p>
+<div class="card">
+  <h3>Production · 24 employees</h3>
+  <table>
+    <tr><th>Employee</th><th>Position</th><th>Employment</th><th>Status</th></tr>
+    {% for name, job, type in [("Ana Reyes · EMP-024","Packing staff","Regular"), ("Marco Santos · EMP-031","Machine operator","Regular"),
+        ("Carla Ramos · EMP-042","Quality inspector","Regular"), ("Jose Mendoza · EMP-055","Packing staff","Probationary")] %}
+    <tr><td>{{ name }}</td><td>{{ job }}</td><td>{{ type }}</td><td class="green">Active</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="actions indent">
+  <a class="btn" href="{{ url_for('manager.member') }}">View Ana’s profile</a>
+  <a class="btn light" href="{{ url_for('manager.team_attendance') }}">View team attendance</a>
+</div>
+<p class="hint">Showing 4 sample records from your 24-person team. No other departments are accessible.</p>
+{% endblock %}

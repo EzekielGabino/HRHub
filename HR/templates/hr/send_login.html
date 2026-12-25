@@ -1,0 +1,21 @@
+<!-- "Send login by Gmail" box, used by the HR and Admin Add employee forms. Screen only: nothing is sent. -->
+<div class="card">
+  <label class="check"><input type="checkbox" name="send_login" id="send_login"> Send login details to the employee’s Gmail</label>
+  <div class="two" id="login_fields" hidden>
+    <label>Employee’s preferred Gmail<input type="email" name="personal_email" placeholder="name@gmail.com" pattern=".+@gmail\.com" title="Enter an address ending in @gmail.com"></label>
+    <label>Temporary password<input type="password" name="temp_password" id="temp_password" minlength="8" autocomplete="new-password"></label>
+    <span class="hint">The employee must change this password at first sign-in.</span>
+    <label class="check"><input type="checkbox" onchange="temp_password.type = this.checked ? 'text' : 'password'"> Show password</label>
+  </div>
+</div>
+<script>
+  (function () {
+    var box = document.getElementById("send_login"), fields = document.getElementById("login_fields");
+    function update() {
+      fields.hidden = !box.checked;
+      fields.querySelectorAll("input[name]").forEach(function (i) { i.required = box.checked; i.disabled = !box.checked; });
+    }
+    box.addEventListener("change", update);
+    update();
+  })();
+</script>

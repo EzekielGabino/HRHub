@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('users.static', filename='login.css') }}">
+<div class="login">
+  <div class="brand">
+    <h2>HRHub</h2>
+    <small>ILOCANDIA PAMILYA FOODS, INC.</small>
+    <h1>People first.<br>Every workday.</h1>
+    <p>Sarap ng Norte, Gawa ng Pamilya.</p>
+    <div class="foot">{{ name|upper }} WORKSPACE<br>{{ slogan }}</div>
+  </div>
+  <div class="panel">
+    <div class="box">
+      <span class="tag">{{ name|upper }}</span>
+      {% block box %}
+      <h1>Welcome back</h1>
+      <p class="intro">Sign in to your {{ name }} workspace.</p>
+      {% if message %}<p class="message">{{ message }}</p>{% endif %}
+      <form method="post">
+        <label>Work email<input type="email" name="email" value="{{ email }}" required></label>
+        <label>Password<input type="password" name="password" value="{{ password }}" required></label>
+        <button class="btn">Sign in as {{ name }}</button>
+      </form>
+      <a class="btn light" href="{{ url_for('users.forgot', role=role) }}">Forgot password?</a>
+      <p class="note-text">Prototype walkthrough · sample credentials are prefilled.<br>This flow only shows {{ name }} permissions.</p>
+      {% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

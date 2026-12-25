@@ -1,0 +1,14 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>Payroll released</h1>
+<p class="sub">Step 3 of 3 · Payslips are available for the selected pay period.</p>
+<div class="card tall">
+  <h2 class="green">Payroll released successfully.</h2>
+  <p>Pay period: November 1–15, 2026<br>Employee: Ana Reyes · EMP-024<br>Gross pay: ₱9,600.00<br>
+  Total deductions: ₱875.00<br>Net pay released: ₱8,725.00<br>Payslip status: Available to the employee</p>
+</div>
+<div class="actions">
+  <a class="btn" href="{{ url_for('admin.payroll_payslip') }}">View generated payslip</a>
+  <a class="btn light" href="{{ url_for('admin.overview') }}">Back to overview</a>
+</div>
+{% endblock %}

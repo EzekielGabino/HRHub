@@ -1,0 +1,28 @@
+<!-- Employee sidebar + top bar -->
+{% extends "base.html" %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('manager.static', filename='manager.css') }}">
+<aside class="emp">
+  <h2>HRHub</h2>
+  <small>MANAGER WORKSPACE</small>
+  <nav>
+    <!-- (button text, function in routes.py, screen numbers that highlight it) -->
+    {% for text, target, screens in [("Overview", "manager.overview", "02 09 11"),
+        ("My profile", "manager.profile", "06"), ("Team directory", "manager.directory", "03 04"),
+        ("Team attendance", "manager.team_attendance", "05"), ("My attendance", "manager.attendance", "07 08 10"),
+        ("My payslips", "manager.payslips", "12 13 14")] %}
+      <a href="{{ url_for(target) }}" class="{{ 'on' if page in screens.split() }}">{{ text }}</a>
+    {% endfor %}
+  </nav>
+  <div class="note"><b>PRODUCTION DEPARTMENT</b>Read-only team records.<br>Payroll is managed by HR.</div>
+  <a class="signout" href="{{ url_for('manager.sign_out') }}">Sign out</a>
+</aside>
+<main>
+  <header><span>Ilocandia Pamilya Foods, Inc.</span><b>Luis Dela Cruz &nbsp;/&nbsp; Manager</b></header>
+  <section>
+    <div class="crumb">WORKSPACE &nbsp;/&nbsp; {{ crumb or "OVERVIEW" }}</div>
+    {% block content %}{% endblock %}
+    <footer>HRHub · Manager &nbsp;/&nbsp; {{ page }} &nbsp;/&nbsp; Sample walkthrough · November 2026</footer>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,30 @@
+<!-- Admin sidebar + top bar -->
+{% extends "base.html" %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('admin.static', filename='admin.css') }}">
+<aside class="adm">
+  <h2>HRHub</h2>
+  <small>ADMIN WORKSPACE</small>
+  <nav>
+    {% for text, target, screens in [("Overview", "admin.overview", "02"),
+        ("User accounts", "admin.accounts", "05 06 07 08 09 10 11"), ("Employees", "admin.directory", "22 23 24 25 26 27 28 29 30 31"),
+        ("Departments", "admin.departments", "12 13 14 15 16"), ("Positions", "admin.positions", "17 18 19 20 21"),
+        ("Attendance", "admin.attendance", "32 33"), ("Payroll", "admin.payroll", "34 35 36 37 38"), ("System settings", "admin.settings", "03 04"),
+        ("My profile", "admin.profile", "39"), ("My attendance", "admin.my_attendance", "40 41 42"), ("My payslips", "admin.my_payslips", "43 44 45")] %}
+      <!-- an empty target means the screen is not built yet -->
+      <a href="{{ url_for(target) if target else url_for('admin.soon', title=text) }}"
+         class="{{ 'on' if page in screens.split() or title == text }}">{{ text }}</a>
+    {% endfor %}
+  </nav>
+  <div class="note"><b>FULL SYSTEM ACCESS</b>Accounts, HR operations<br>and system settings.</div>
+  <a class="signout" href="{{ url_for('index') }}">Sign out</a>
+</aside>
+<main>
+  <header><span>Ilocandia Pamilya Foods, Inc.</span><b>Miguel Ramos &nbsp;/&nbsp; Admin</b></header>
+  <section>
+    <div class="crumb">WORKSPACE &nbsp;/&nbsp; {{ crumb or "HR OPERATIONS" }}</div>
+    {% block content %}{% endblock %}
+    <footer>HRHub · Admin &nbsp;/&nbsp; {{ page }} &nbsp;/&nbsp; Sample walkthrough · November 2026</footer>
+  </section>
+</main>
+{% endblock %}

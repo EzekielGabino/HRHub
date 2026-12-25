@@ -1,0 +1,22 @@
+{% extends "usermanagement/login.html" %}
+{% block box %}
+{% if sent %}
+<h1>Check your inbox</h1>
+<p class="intro">Password reset instructions are on their way.</p>
+<div class="card sent">
+  <h3 class="green">Reset link requested</h3>
+  <p>A reset link would be sent to<br>{{ email }}.<br>This prototype does not send email.</p>
+</div>
+<a class="btn" href="{{ url_for('users.login', role=role) }}">Return to sign in</a>
+<a class="btn light" href="{{ url_for('users.forgot', role=role) }}">Use a different email</a>
+{% else %}
+<h1>Reset your password</h1>
+<p class="intro">We’ll send a secure reset link to your work email.</p>
+<form method="post">
+  <label>Work email<input type="email" name="email" value="{{ email }}" required></label>
+  <button class="btn">Send reset link</button>
+</form>
+<a class="btn light" href="{{ url_for('users.login', role=role) }}">Back to sign in</a>
+<p class="note-text">For this walkthrough, the email address is prefilled.</p>
+{% endif %}
+{% endblock %}

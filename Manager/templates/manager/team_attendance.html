@@ -1,0 +1,22 @@
+{% extends "manager/layout.html" %}
+{% block content %}
+<h1>Team attendance</h1>
+<p class="sub">Daily attendance summary for Production · November 23, 2026</p>
+<div class="stats">
+  <div class="card">Team members<strong>24</strong></div>
+  <div class="card">Present today<strong>23</strong></div>
+  <div class="card">Late / absent<strong>1 / 1</strong></div>
+</div>
+<div class="card">
+  <h3>Today’s team attendance</h3>
+  <table>
+    <tr><th>Employee</th><th>Time in</th><th>Time out</th><th>Status</th></tr>
+    {% for name, time, status in [("Ana Reyes","07:58 AM","On time"), ("Marco Santos","07:52 AM","On time"),
+        ("Carla Ramos","08:12 AM","Late · 12 min"), ("Jose Mendoza","—","Absent")] %}
+    <tr><td>{{ name }}</td><td>{{ time }}</td><td>—</td><td class="green">{{ status }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="actions" style="margin-bottom: 16px"><a class="btn light" href="{{ url_for('manager.directory') }}">View team directory</a></div>
+<p class="hint">Read-only view · HR maintains attendance corrections and payroll calculations.</p>
+{% endblock %}

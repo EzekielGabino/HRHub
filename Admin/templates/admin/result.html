@@ -1,0 +1,14 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<p class="sub">{{ sub }}</p>
+<div class="card" style="min-height: 310px">
+  <h2 class="green">{{ message }}</h2>
+  <p>{% for line in lines %}{{ line }}<br>{% endfor %}</p>
+</div>
+<div class="actions">
+  {% for text, target in buttons %}
+  <a class="btn {{ 'light' if not loop.first }}" href="{{ url_for(target) }}">{{ text }}</a>
+  {% endfor %}
+</div>
+{% endblock %}

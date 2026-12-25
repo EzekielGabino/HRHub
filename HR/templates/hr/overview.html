@@ -1,0 +1,19 @@
+{% extends "hr/layout.html" %}
+{% block content %}
+<h1>Good morning, Lucia</h1>
+<p class="sub">Manage your people, attendance and payroll from one workspace.</p>
+<div class="stats">
+  <div class="card">Active employees<strong>58</strong>Across company departments</div>
+  <div class="card">Present today<strong>55</strong>3 absent · 2 late</div>
+  <div class="card">Next payday<strong>Nov 30</strong>Kinsenas payroll</div>
+</div>
+<div class="card">
+  <h3>Your HR workflow</h3>
+  <div class="step"><i>01</i><div><b>Maintain employee records</b><span>Add, review and update digital 201 files.</span></div>
+    <a class="btn" href="{{ url_for('hr.directory') }}">Employees</a></div>
+  <div class="step"><i>02</i><div><b>Review daily attendance</b><span>Check time records before payroll computation.</span></div>
+    <a class="btn" href="{{ url_for('hr.attendance') }}">Attendance</a></div>
+  <div class="step"><i>03</i><div><b>Prepare and release payroll</b><span>Review earnings, deductions and generated payslips.</span></div>
+    <a class="btn" href="{{ url_for('hr.payroll') }}">Run payroll</a></div>
+</div>
+{% endblock %}

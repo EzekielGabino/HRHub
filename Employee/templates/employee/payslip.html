@@ -1,0 +1,35 @@
+{% extends "employee/layout.html" %}
+{% block content %}
+<h1>{{ "Payslip print preview" if printing else "Payslip details" }}</h1>
+<p class="sub">{{ "Review the document before printing or saving as PDF." if printing else "November 1–15, 2026 · Paid on November 15" }}</p>
+<div class="card">
+  <h3>ILOCANDIA PAMILYA FOODS, INC.</h3>
+  <div class="caps">EMPLOYEE PAYSLIP · NOVEMBER 1–15, 2026</div>
+  <div class="info">Ana Reyes  ·  EMP-024  ·  Production / Packing staff<br>Pay type: Daily  ·  Rate: ₱650.00  ·  Paid days: 13</div>
+  <div class="two">
+    <div>
+      <div class="caps">EARNINGS</div>
+      {% for a, b in [("Basic pay","₱8,450.00"), ("Overtime","₱650.00"), ("Allowance","₱500.00"), ("Gross pay","₱9,600.00")] %}
+      <div class="line"><span>{{ a }}</span><span>{{ b }}</span></div>
+      {% endfor %}
+    </div>
+    <div>
+      <div class="caps">DEDUCTIONS</div>
+      {% for a, b in [("SSS","₱450.00"), ("PhilHealth","₱225.00"), ("Pag-IBIG","₱100.00"), ("Late / absent","₱100.00"),
+          ("Withholding tax","₱0.00"), ("Total deductions","₱875.00")] %}
+      <div class="line"><span>{{ a }}</span><span>{{ b }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="net"><div><b>NET TAKE-HOME PAY</b><br><br>Released November 15, 2026</div><strong>₱8,725.00</strong></div>
+</div>
+<div class="actions">
+  {% if printing %}
+    <a class="btn" href="{{ url_for('employee.payslip') }}">Back to payslip</a>
+    <span class="hint">Preview only · no PDF is generated in this prototype.</span>
+  {% else %}
+    <a class="btn" href="{{ url_for('employee.payslip_print') }}">Open print preview</a>
+    <a class="btn light" href="{{ url_for('employee.payslips') }}">Back to payslips</a>
+  {% endif %}
+</div>
+{% endblock %}

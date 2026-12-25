@@ -1,0 +1,25 @@
+.login { display: grid; grid-template-columns: 37.5% 1fr; min-height: 100vh; }
+.brand { background: #123d32; color: white; display: flex; flex-direction: column; padding: 66px 56px 60px; }
+.brand h2 { font-size: 32px; }
+.brand small { font-size: 12px; font-weight: 600; margin-top: 4px; opacity: .8; }
+.brand h1 { font-size: 48px; line-height: 71px; margin: 176px 0 36px; }
+.brand p { font-size: 18px; opacity: .85; }
+.foot { margin-top: auto; padding-top: 40px; line-height: 20px; opacity: .85; }
+.panel { background: white; padding: 148px 40px 60px 148px; }
+.box { max-width: 570px; }
+.box .tag { min-width: 110px; margin-bottom: 36px; }
+.box h1 { font-size: 34px; }
+.intro { color: #6b7d77; font-size: 16px; margin-bottom: 48px; }
+.box label { display: block; margin-bottom: 36px; }
+.box .btn { display: block; width: 100%; margin-top: 9px; }
+.box a.btn { margin-top: 17px; }
+.note-text { color: #6b7d77; font-size: 13px; line-height: 19px; margin-top: 64px; }
+.message { background: #e6f3ed; color: #166a52; padding: 12px; border-radius: 6px; margin: -30px 0 24px; }
+@media (max-width: 1000px) {
+  .login { grid-template-columns: 1fr; }
+  .brand h1 { margin: 40px 0 16px; }
+  .panel { padding: 40px 24px; }
+}
+.box .sent { margin: 58px 0 31px; min-height: 184px; overflow-wrap: anywhere; }
+.box .sent h3 { font-size: 20px; }
+.box .sent p { color: #6b7d77; font-size: 15px; line-height: 22px; margin: 0; }

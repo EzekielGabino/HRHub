@@ -1,0 +1,13 @@
+/* Only the differences from HR/static/hr.css */
+aside.emp nav { margin-top: 28px; }
+aside.emp nav a { height: 44px; line-height: 44px; margin-bottom: 12px; }
+aside.emp .note { min-height: 104px; margin-bottom: 74px; }
+.cols { display: grid; grid-template-columns: 1.7fr 1fr; gap: 25px; }
+.cols h3, .cols .tag { display: table; }
+.cols .tag { min-width: 140px; }
+.big { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.money { font-size: 30px; font-weight: 700; margin: 22px 0 36px; }
+.cols .actions { margin: 16px 0 -6px; }
+.cols .btn { min-width: 210px; }
+.cols .wide { display: block; }
+@media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } }

@@ -1,0 +1,20 @@
+<!-- One form for screens 14, 16, 18 and 21. routes.py sends the words and data -->
+{% extends "hr/layout.html" %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<p class="sub">{{ sub }}</p>
+<form method="post">
+  <div class="card">
+    <div class="two">
+      {% for key, label in fields %}
+      <label>{{ label }}<input name="{{ key }}" value="{{ data[key] }}" required></label>
+      {% endfor %}
+    </div>
+    <p class="muted">{{ hint }}</p>
+  </div>
+  <div class="actions">
+    <button class="btn">{{ button }}</button>
+    <a class="btn light" href="{{ url_for(cancel) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

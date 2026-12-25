@@ -1,0 +1,33 @@
+<!-- layout.html: sidebar + top bar, shared by all HR screens -->
+{% extends "base.html" %}
+{% block body %}
+<aside>
+  <h2>HRHub</h2>
+  <small>HR OFFICER WORKSPACE</small>
+  <nav>
+    <!-- (button text, function name in routes.py, screen numbers that highlight it) -->
+    {% for text, target, screens in [
+        ("Overview", "hr.overview", "02"),
+        ("Employees", "hr.directory", "03 04 05 06 07 08 09 10 11 12"),
+        ("Departments", "hr.departments", "13 14 15 16 17"),
+        ("Positions", "hr.positions", "18 19 20 21 22"),
+        ("Attendance", "hr.attendance", "23 24"),
+        ("Payroll", "hr.payroll", "25 26 27 28 29"),
+        ("My profile", "hr.profile", "30"),
+        ("My attendance", "hr.my_attendance", "31 32 33"),
+        ("My payslips", "hr.my_payslips", "34 35 36")] %}
+      <a href="{{ url_for(target) }}" class="{{ 'on' if page in screens.split() }}">{{ text }}</a>
+    {% endfor %}
+  </nav>
+  <div class="note"><b>HR OPERATIONS</b>Company-wide HR records.<br>Accounts belong to Admin.</div>
+  <a class="signout" href="{{ url_for('index') }}">Sign out</a>
+</aside>
+<main>
+  <header><span>Ilocandia Pamilya Foods, Inc.</span><b>Lucia Santos &nbsp;/&nbsp; HR Officer</b></header>
+  <section>
+    <div class="crumb">WORKSPACE &nbsp;/&nbsp; {{ crumb or "HR OPERATIONS" }}</div>
+    {% block content %}{% endblock %}
+    <footer>HRHub · HR Officer &nbsp; / &nbsp; {{ page }} &nbsp; / &nbsp; Sample walkthrough · November 2026</footer>
+  </section>
+</main>
+{% endblock %}

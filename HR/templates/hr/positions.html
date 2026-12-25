@@ -1,0 +1,22 @@
+{% extends "hr/layout.html" %}
+{% block content %}
+<h1>Job positions</h1>
+<p class="sub">Maintain job titles and their base pay references.</p>
+<div class="card tall">
+  <h3>Position and base pay references</h3>
+  <table>
+    <tr><th>Position</th><th>Department</th><th>Pay type</th><th>Base reference</th></tr>
+    {% for title, dept, type, base in [("Packing staff","Production","Daily","₱650.00 / day"),
+        ("Machine operator","Production","Daily","₱750.00 / day"),
+        ("Warehouse associate","Warehouse","Daily","₱650.00 / day"),
+        ("Sales associate","Sales","Monthly","₱18,000.00 / month")] %}
+    <tr><td>{{ title }}</td><td>{{ dept }}</td><td>{{ type }}</td><td class="green">{{ base }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="actions indent" style="margin-bottom: 70px">
+  <a class="btn" href="{{ url_for('hr.position_edit') }}">Manage Packing staff</a>
+  <a class="btn light" href="{{ url_for('hr.departments') }}">Back to departments</a>
+</div>
+<div class="actions"><a class="btn" href="{{ url_for('hr.position_add') }}">Create position</a></div>
+{% endblock %}

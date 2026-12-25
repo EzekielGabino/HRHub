@@ -1,0 +1,27 @@
+<!-- Employee sidebar + top bar -->
+{% extends "base.html" %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('employee.static', filename='employee.css') }}">
+<aside class="emp">
+  <h2>HRHub</h2>
+  <small>EMPLOYEE WORKSPACE</small>
+  <nav>
+    <!-- (button text, function in routes.py, screen numbers that highlight it) -->
+    {% for text, target, screens in [("Overview", "employee.overview", "02 06 08"),
+        ("My profile", "employee.profile", "03"), ("My attendance", "employee.attendance", "04 05 07"),
+        ("My payslips", "employee.payslips", "09 10 11")] %}
+      <a href="{{ url_for(target) }}" class="{{ 'on' if page in screens.split() }}">{{ text }}</a>
+    {% endfor %}
+  </nav>
+  <div class="note"><b>YOUR WORKSPACE</b>Only your personal records<br>are visible in this flow.</div>
+  <a class="signout" href="{{ url_for('employee.sign_out') }}">Sign out</a>
+</aside>
+<main>
+  <header><span>Ilocandia Pamilya Foods, Inc.</span><b>Ana Reyes &nbsp;/&nbsp; Employee</b></header>
+  <section>
+    <div class="crumb">WORKSPACE &nbsp;/&nbsp; {{ crumb or "OVERVIEW" }}</div>
+    {% block content %}{% endblock %}
+    <footer>HRHub · Employee &nbsp;/&nbsp; {{ page }} &nbsp;/&nbsp; Sample walkthrough · November 2026</footer>
+  </section>
+</main>
+{% endblock %}

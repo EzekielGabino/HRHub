@@ -1,0 +1,16 @@
+{% extends "manager/layout.html" %}
+{% block content %}
+<h1>Team member profile</h1>
+<p class="sub">Read-only employment information for your department.</p>
+<div class="card tall">
+  <h2>Ana Reyes</h2>
+  <div class="green">EMP-024  ·  Active  ·  Regular</div>
+  <div class="caps" style="margin-top: 45px">EMPLOYMENT INFORMATION</div>
+  <p>Department: Production<br>Position: Packing staff<br>Hire date: January 15, 2024<br>Reporting to: Luis Dela Cruz</p>
+  <p class="muted" style="margin-top: 60px">Personal documents and salary details are restricted to HR and Admin.</p>
+</div>
+<div class="actions">
+  <a class="btn light" href="{{ url_for('manager.directory') }}">Back to team directory</a>
+  <a class="btn" href="{{ url_for('manager.team_attendance') }}">View team attendance</a>
+</div>
+{% endblock %}

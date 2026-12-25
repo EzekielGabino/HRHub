@@ -1,0 +1,20 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>Departments</h1>
+<p class="sub">Maintain the company’s organizational structure.</p>
+<div class="card tall">
+  <h3>Company departments</h3>
+  <table>
+    <tr><th>Department</th><th>Head</th><th>Employees</th><th>Status</th></tr>
+    {% for name, head, count in [("Production","Luis Dela Cruz",24), ("Warehouse","Ramon Lim",10),
+        ("Sales","Mara Flores",12), ("Human Resources","Lucia Santos",4), ("Accounting","Ben Cruz",8)] %}
+    <tr><td>{{ name }}</td><td>{{ head }}</td><td>{{ count }}</td><td class="green">Active</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="actions indent" style="margin-bottom: 8px">
+  <a class="btn" href="{{ url_for('admin.edit_department') }}">Manage Production</a>
+  <a class="btn light" href="{{ url_for('admin.positions') }}">View job positions</a>
+</div>
+<div class="actions"><a class="btn" href="{{ url_for('admin.create_department') }}">Create department</a></div>
+{% endblock %}

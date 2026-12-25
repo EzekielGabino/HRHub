@@ -1,0 +1,22 @@
+<!-- One form for settings, accounts and departments -->
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<p class="sub">{{ sub }}</p>
+<form method="post">
+  <div class="card">
+    <div class="two">
+      {% for key, label, value in fields %}
+      <label>{{ label }}<input name="{{ key }}" value="{{ value }}" required></label>
+      {% endfor %}
+    </div>
+    {% if extra %}<p>{% for line in extra %}{{ line }}<br>{% endfor %}</p>{% endif %}
+    {% if hint %}<p class="muted">{{ hint }}</p>{% endif %}
+  </div>
+  <div class="actions">
+    <button class="btn">{{ button }}</button>
+    <a class="btn light" href="{{ url_for(cancel) }}">Cancel</a>
+    {% if deactivate %}<a class="btn light" href="{{ url_for('admin.deactivate') }}">Deactivate account</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

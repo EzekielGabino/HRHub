@@ -1,0 +1,22 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>{{ "Employee changes saved" if saved else "Employee record" }}</h1>
+<p class="sub">{{ "The employee record has been updated successfully." if saved else "Digital 201 file · personal, job and emergency contact information." }}</p>
+<div class="card tall">
+  <h2>{{ p.short }}</h2>
+  <p class="green">EMP-024 · Active · {{ p.job.split('/')[0] }} employee</p>
+  <div class="two">
+    <div>PERSONAL INFORMATION<br><br>{{ p.name }}<br>{{ p.email }}<br>{{ p.phone }}<br>Laoag City, Ilocos Norte</div>
+    <div>EMPLOYMENT INFORMATION<br><br>{{ p.dept.replace(' / ', ' · ') }}<br>
+      Hired {{ p.job.split('/')[-1].strip().replace('Jan ', 'January ') }}<br>
+      Daily rate: {{ p.pay.split('/')[-1] }} · Allowance: {{ p.allowance }}<br>Emergency: {{ p.emergency }}</div>
+  </div>
+  <p class="muted">{{ "Changes saved. Ana’s employee record is up to date." if saved else "Digital 201 file · Last reviewed November 23, 2026" }}</p>
+</div>
+<div class="actions">
+  <a class="btn" href="{{ url_for('admin.edit') }}">Edit employee</a>
+  <a class="btn light" href="{{ url_for('admin.documents') }}">Documents</a>
+  <a class="btn light" href="{{ url_for('admin.archive') }}">Archive employee</a>
+  <a class="btn light" href="{{ url_for('admin.directory') }}">Back to employees</a>
+</div>
+{% endblock %}

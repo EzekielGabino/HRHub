@@ -1,0 +1,26 @@
+<!-- Success page for "created" (08) and "archived" (12) -->
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>{{ "Employee archived" if archived else "Employee created" }}</h1>
+<p class="sub">{{ "The record is retained for reporting and historical payroll." if archived else p.short ~ "’s record is ready for HR review." }}</p>
+<div class="card tall">
+  {% if archived %}
+    <h2 class="green">Ana Reyes has been archived.</h2>
+    <p>EMP-024 · Production / Packing staff<br>Status: Archived<br>Historical records remain available to HR and Admin.</p>
+  {% else %}
+    <h2 class="green">{{ p.short }} is now in your employee records.</h2>
+    <p>EMP-061 · {{ p.dept }}<br>Employment: {{ p.job.split('/')[0] }} · Hire date: {{ p.job.split('/')[-1].strip().replace('Nov ', 'November ') }}<br>
+    Daily rate: {{ p.pay.split('/')[-1] }} · Allowance: {{ p.allowance }}<br>{{ p.email }}<br>Emergency contact: {{ p.emergency }}</p>
+    {% if p.send_login %}
+    <p><b>Login details ready for {{ p.personal_email }}</b><br>Temporary password: hidden · Must be changed at first sign-in<br>This prototype does not send email.</p>
+    <a class="green" href="{{ url_for('users.new_password', role='employee') }}"><b>Preview the first sign-in screen</b></a>
+    {% else %}
+    <p class="muted">The employee record is created. User login accounts are provisioned separately by Admin.</p>
+    {% endif %}
+  {% endif %}
+</div>
+<div class="actions">
+  <a class="btn" href="{{ url_for('admin.directory') }}">{{ "Return to employees" if archived else "Back to employee directory" }}</a>
+  {% if not archived %}<a class="btn light" href="{{ url_for('admin.add') }}">Add another employee</a>{% endif %}
+</div>
+{% endblock %}

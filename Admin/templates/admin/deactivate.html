@@ -1,0 +1,14 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>Deactivate user account</h1>
+<p class="sub">Confirm before removing this user’s system access.</p>
+<div class="card" style="min-height: 315px">
+  <h2>Deactivate Marco Santos’s account?</h2>
+  <p>marco.santos@ilocandiapamilya.ph · Employee</p>
+  <p>Marco will no longer be able to sign in.<br>His employee record, attendance history and payslips will remain unchanged.<br>This action affects login access only.</p>
+</div>
+<form method="post" class="actions">
+  <button class="btn">Confirm deactivation</button>
+  <a class="btn light" href="{{ url_for('admin.edit_account') }}">Keep account active</a>
+</form>
+{% endblock %}

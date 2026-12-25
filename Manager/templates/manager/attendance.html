@@ -1,0 +1,36 @@
+<!-- One page, three states: 31 = not clocked in, 32 = clocked in, 33 = done -->
+{% extends "manager/layout.html" %}
+{% block content %}
+<h1>{{ {"none": "My attendance", "in": "You’re clocked in", "done": "Your workday is complete"}[clock] }}</h1>
+<p class="sub">{{ {"none": "Your attendance record for November 2026.", "in": "Your attendance has been recorded successfully.",
+    "done": "Your time-out has been recorded successfully."}[clock] }}</p>
+<div class="card clock">
+  <div>
+    <span class="tag">{{ {"none": "Not clocked in", "in": "Clocked in", "done": "Completed"}[clock] }}</span>
+    <h3>Monday, November 23, 2026</h3>
+    <div class="hint">{{ {"none": "Time in: —    Time out: —    Shift: 08:00 AM – 05:00 PM",
+        "in": "Time in: 07:58 AM    Time out: —    Late: 0 min",
+        "done": "Time in: 07:58 AM    Time out: 05:02 PM    Worked: 8h 04m"}[clock] }}</div>
+  </div>
+  {% if clock == "done" %}
+    <a class="btn" href="{{ url_for('manager.payslips') }}">View my payslips</a>
+  {% else %}
+    <form method="post" action="{{ url_for('manager.clock') }}">
+      <button class="btn" name="action" value="{{ 'in' if clock == 'none' else 'out' }}">{{ "Clock in" if clock == "none" else "Clock out" }}</button>
+    </form>
+  {% endif %}
+</div>
+<div class="card">
+  <h3>Attendance history</h3>
+  <table class="five">
+    <tr><th>Date</th><th>Time in</th><th>Time out</th><th>Late / OT</th><th>Status</th></tr>
+    {% for a, b, c, d, e in [("Nov 20, 2026","07:56 AM","05:03 PM","0 min / 0 min","On time"),
+        ("Nov 19, 2026","08:12 AM","05:00 PM","12 min / 0 min","Late"),
+        ("Nov 18, 2026","07:55 AM","06:00 PM","0 min / 60 min","Overtime"),
+        ("Nov 17, 2026","07:58 AM","05:01 PM","0 min / 0 min","On time")] %}
+    <tr><td><b>{{ a }}</b></td><td>{{ b }}</td><td>{{ c }}</td><td>{{ d }}</td><td class="green">{{ e }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<p class="hint">Scheduled work: 8 hours + 1-hour unpaid break. Overtime is subject to HR review.</p>
+{% endblock %}

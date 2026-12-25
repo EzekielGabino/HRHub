@@ -1,0 +1,22 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>Run payroll</h1>
+<p class="sub">Step 1 of 3 · Set the pay period and review payroll inputs.</p>
+<!-- action = which page receives the form -->
+<form method="post" action="{{ url_for('admin.payroll_review') }}">
+  <div class="card">
+    <div class="two">
+      {% for label, value in [("Pay period","November 1–15, 2026"), ("Pay date","November 15, 2026"),
+          ("Selected employee","Ana Reyes · EMP-024"), ("Pay type / Daily rate","Daily / ₱650.00")] %}
+      <label>{{ label }}<input value="{{ value }}" readonly></label>
+      {% endfor %}
+    </div>
+    <p>ATTENDANCE &amp; ALLOWANCES<br>13 paid days · Basic pay ₱8,450.00<br>Overtime ₱650.00 · Allowance ₱500.00<br>Night differential ₱0.00 · Late/absence ₱100.00</p>
+    <p class="muted">Walkthrough scope: one sample employee. Statutory amounts are illustrative.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Calculate and review</button>
+    <a class="btn light" href="{{ url_for('admin.attendance_detail') }}">Review attendance</a>
+  </div>
+</form>
+{% endblock %}

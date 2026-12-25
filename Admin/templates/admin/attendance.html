@@ -1,0 +1,21 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>Attendance management</h1>
+<p class="sub">Company-wide daily attendance · November 23, 2026</p>
+<div class="card">
+  <h3>Daily attendance · all departments</h3>
+  <table>
+    <tr><th>Employee</th><th>Department</th><th>Time in / out</th><th>Status</th></tr>
+    {% for name, dept, time, status in [("Ana Reyes","Production","07:58 AM / —","On time"),
+        ("Marco Santos","Production","07:52 AM / —","On time"), ("Carla Ramos","Production","08:12 AM / —","Late · 12 min"),
+        ("Jose Mendoza","Production","— / —","Absent"), ("Mara Flores","Sales","07:55 AM / —","On time")] %}
+    <tr><td>{{ name }}</td><td>{{ dept }}</td><td>{{ time }}</td><td class="green">{{ status }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="actions indent">
+  <a class="btn" href="{{ url_for('admin.attendance_detail') }}">Review Ana’s attendance</a>
+  <a class="btn light" href="{{ url_for('admin.payroll') }}">Continue to payroll</a>
+</div>
+<p class="sub">Daily summary: 58 employees · 55 present · 3 absent · 2 late</p>
+{% endblock %}

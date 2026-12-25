@@ -1,0 +1,21 @@
+<!-- One form used by BOTH "Add employee" and "Edit employee" -->
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>{{ "Add employee" if adding else "Edit employee" }}</h1>
+<p class="sub">{{ "Create a new digital 201 file for your workforce." if adding else "Review the sample information, then save your changes." }}</p>
+<form method="post">
+  <div class="card two">
+    {% for key, label in [("name","Full name"), ("email","Work email"), ("phone","Phone number"), ("emergency","Emergency contact"),
+        ("dept","Department / Position"), ("job","Employment / Hire date"), ("pay","Pay type / Base rate"), ("allowance","Allowance per pay period")] %}
+      <!-- name="..." is how Flask reads the value: request.form["name"] -->
+      <label>{{ label }}<input name="{{ key }}" value="{{ p[key] }}" required></label>
+    {% endfor %}
+    <p class="muted">Sample fields are prefilled. This walkthrough demonstrates the review-and-save journey.</p>
+  </div>
+  {% if adding %}{% include "hr/send_login.html" %}{% endif %}
+  <div class="actions">
+    <button class="btn">{{ "Create employee" if adding else "Save changes" }}</button>
+    <a class="btn light" href="{{ url_for('admin.directory') if adding else url_for('admin.record') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

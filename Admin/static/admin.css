@@ -1,0 +1,3 @@
+/* Only the differences from HR/static/hr.css */
+aside.adm nav { margin-top: -6px; }
+aside.adm nav a { margin-bottom: 4px; flex-shrink: 0; }

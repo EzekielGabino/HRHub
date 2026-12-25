@@ -1,0 +1,15 @@
+{% extends "hr/layout.html" %}
+{% block content %}
+<h1>Archive employee</h1>
+<p class="sub">Confirm this change before archiving the employee record.</p>
+<div class="card tall">
+  <h2>Archive Ana Reyes?</h2>
+  <p>EMP-024 · Production / Packing staff</p>
+  <p>The employee will be excluded from active employee lists and future payroll runs.<br>
+  Historical attendance, documents and issued payslips will be retained.<br>This does not delete the employee’s records.</p>
+</div>
+<form method="post" class="actions">
+  <button class="btn">Confirm archive</button>
+  <a class="btn light" href="{{ url_for('hr.record') }}">Keep employee active</a>
+</form>
+{% endblock %}
