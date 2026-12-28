@@ -92,27 +92,43 @@ def monthly():
     return render_template("monthly.html", rows=rows, month=month, page="--")
 
 
+def save_account(f):
+    action, email = f.get("action"), f.get("email", "").strip().lower()
+    old = mongo.db.users.find_one({"email": email})
+    if action == "create" and old:
+        return "That email already has an account."
+    if action != "create" and not old:
+        return "Account not found."
+    if action == "toggle":
+        if email == session["email"]:
+            return "You cannot deactivate your own account."
+        mongo.db.users.update_one({"email": email}, {"$set": {"active": not old.get("active")}})
+        return ("Deactivated " if old.get("active") else "Activated ") + email
+    role, password = f.get("role"), f.get("password", "")
+    name = f.get("name", "").strip()
+    if role not in AREA or not name or not email:
+        return "Enter a name, email and role."
+    if (password or action == "create") and len(password) < 8:
+        return "The password needs at least 8 characters."
+    if email == session["email"] and role != "Admin":
+        return "You cannot remove your own Admin access."
+    data = {"name": name, "role": role, "employee_no": f.get("employee_no", "").strip()}
+    if action == "create":
+        data["active"] = True
+    if password:
+        data.update(password_hash=generate_password_hash(password), must_change=True)
+    mongo.db.users.update_one({"email": email}, {"$set": data}, upsert=True)
+    if password:
+        send_email(email, "Your HRHub account", f"Email: {email}\nTemporary password: {password}")
+    return ("Created " if action == "create" else "Saved ") + email
+
+
 @screens_bp.route("/accounts", methods=["GET", "POST"])
 def accounts():
     only("Admin")
     message = ""
     if request.method == "POST":
-        f = request.form
-        email, password, role = f["email"].strip().lower(), f.get("password", ""), f["role"]
-        old = mongo.db.users.find_one({"email": email})
-        data = {"role": role, "active": "active" in f,
-                "name": f["name"].strip(), "employee_no": f["employee_no"].strip()}
-        if password:
-            data.update(password_hash=generate_password_hash(password), must_change=True)
-        if role not in AREA or (password and len(password) < 8) or not (old or password):
-            message = "Choose a role. A new account needs a password of 8+ characters."
-        elif email == session["email"] and (role != "Admin" or "active" not in f):
-            message = "You cannot remove your own Admin access."
-        else:
-            mongo.db.users.update_one({"email": email}, {"$set": data}, upsert=True)
-            if password:
-                send_email(email, "Your HRHub account", f"Email: {email}\nTemporary password: {password}")
-            message = "Saved " + email
+        message = save_account(request.form)
     return render_template("accounts.html", users=list(mongo.db.users.find().sort("name")),
                            roles=list(AREA), message=message, page="05")
 

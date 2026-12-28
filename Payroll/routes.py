@@ -1,10 +1,11 @@
 # Payroll/routes.py - real payroll, payslips and the manager's team
+import calendar
 import io
 from datetime import datetime
 from bson import ObjectId
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
-from flask import Blueprint, abort, redirect, render_template, request, send_file, session, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, send_file, session, url_for
 from backend import MANILA
 from db import mongo
 from services import compute, send_email
@@ -33,12 +34,16 @@ def payslips():
         except ValueError:
             abort(400)
         period = f"{year}-{month:02d} " + ("1-15" if half == 1 else "16-end")
+        last = 15 if half == 1 else calendar.monthrange(year, month)[1]
+        if f"{year}-{month:02d}-{last}" > datetime.now(MANILA).strftime("%Y-%m-%d"):
+            flash("That cutoff has not ended yet.")
+            return redirect(url_for("pay.payslips"))
         for user in mongo.db.users.find({"active": True, "employee_no": {"$exists": True}}):
             emp = mongo.db.employees.find_one({"employee_no": user["employee_no"], "archived": {"$ne": True}})
             key = {"employee_no": user["employee_no"], "period": period}
-            if not emp or mongo.db.payslips.find_one(key):     # never pay twice
+            if not emp:
                 continue
-            mongo.db.payslips.insert_one({**key, "name": emp["name"], **compute(emp, user["email"], year, month, half)})
+            mongo.db.payslips.replace_one(key, {**key, "name": emp["name"], **compute(emp, user["email"], year, month, half)}, upsert=True)
             send_email(user["email"], "Your HRHub payslip is ready", f"Your payslip for {period} is now in HRHub.")
         return redirect(url_for("pay.payslips"))
     own = {"employee_no": session.get("employee_no")}

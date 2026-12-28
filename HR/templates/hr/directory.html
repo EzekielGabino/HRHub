@@ -2,6 +2,7 @@
 {% block content %}
 <h1>Employee directory</h1>
 <p class="sub">Maintain your workforce’s records and employment details.</p>
+<div class="stats">{% for label, n in counts.items() %}<div><b>{{ n }}</b>{{ label }}</div>{% endfor %}</div>
 <form class="actions">
   <input class="find" name="q" value="{{ search }}" placeholder="Search name, department or number">
   <select class="find" name="status">
@@ -9,14 +10,14 @@
   </select>
   <button class="btn">Search</button>
 </form>
-<div class="card tall">
-  <table>
-    <tr><th>Employee</th><th>Department</th><th>Position</th><th>Status</th></tr>
-    {% for e in employees %}
-    <tr><td><a class="green" href="{{ url_for('hr.record', id=e._id) }}"><b>{{ e.name }} · {{ e.employee_no }}</b></a></td>
-      <td>{{ e.department }}</td><td>{{ e.position }}</td><td>{{ "Archived" if e.archived else e.status }}</td></tr>
-    {% else %}<tr><td colspan="4">No employees found.</td></tr>{% endfor %}
-  </table>
-</div>
+<div class="scroll"><table>
+  <tr><th>Employee</th><th>Department</th><th>Position</th><th>Status</th><th>Login</th></tr>
+  {% for e in employees %}<tr>
+    <td><a class="green" href="{{ url_for('hr.record', id=e._id) }}"><b>{{ e.name }} · {{ e.employee_no }}</b></a></td>
+    <td>{{ e.department or "—" }}</td><td>{{ e.position or "—" }}</td>
+    <td>{% set st = "Archived" if e.archived else e.status %}<span class="tag {{ 'green-tag' if st == 'Regular' else 'amber-tag' if st == 'Probationary' else 'gray-tag' }}">{{ st }}</span></td>
+    <td><span class="tag {{ 'green-tag' if e.employee_no in logins else 'gray-tag' }}">{{ "Has login" if e.employee_no in logins else "No login" }}</span></td>
+  </tr>{% else %}<tr><td colspan="5">No employees found.</td></tr>{% endfor %}
+</table></div>
 <div class="actions"><a class="btn" href="{{ url_for('hr.add') }}">Add employee</a></div>
 {% endblock %}

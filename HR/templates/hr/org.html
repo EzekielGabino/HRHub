@@ -1,0 +1,38 @@
+{% extends "admin/layout.html" if session.role == "Admin" else "hr/layout.html" %}
+{% block content %}
+<h1>{{ noun }}s</h1>
+{% if message %}<div class="profile"><b>{{ message }}</b></div>{% endif %}
+<div class="stats">
+  <div><b>{{ rows|length }}</b>Total</div>
+  <div><b>{{ rows|selectattr("active")|list|length }}</b>Active</div>
+  <div><b>{{ rows|rejectattr("people")|list|length }}</b>With no employees</div>
+</div>
+
+{% macro boxes(r) %}{% for name, label in fields %}
+  {% if name == "department" %}<select name="department">{% for d in departments %}<option {{ "selected" if r.department == d }}>{{ d }}</option>{% endfor %}</select>
+  {% elif name == "head" %}<select name="head"><option value="">No head yet</option>{% for p in people %}<option {{ "selected" if r.head == p.name }}>{{ p.name }}</option>{% endfor %}</select>
+  {% elif name == "pay_type" %}<select name="pay_type">{% for t in ["Daily", "Monthly"] %}<option {{ "selected" if r.pay_type == t }}>{{ t }}</option>{% endfor %}</select>
+  {% else %}<input name="{{ name }}" placeholder="{{ label }}" value="{{ r[name] or '' }}" required>{% endif %}
+{% endfor %}{% endmacro %}
+
+<div class="profile"><h2>Create {{ noun|lower }}</h2>
+  <form method="post" class="acc"><input type="hidden" name="action" value="create">{{ boxes({}) }}<button>Create</button></form>
+</div>
+
+<div class="scroll"><table>
+  <tr><th>{{ noun }}</th><th>{{ "Head" if key == "name" else "Department / base pay" }}</th><th>Employees</th><th>Status</th><th>Edit</th><th>Access</th></tr>
+  {% for r in rows %}<tr>
+    <td><b>{{ r[key] }}</b></td>
+    <td>{% if key == "name" %}{{ r.head or "—" }}{% else %}{{ r.department }} · {{ r.base }}{% endif %}</td>
+    <td><details><summary><span class="tag {{ 'green-tag' if r.people else 'amber-tag' }}">{{ r.people|length }} assigned</span></summary>
+      {% for p in r.people %}<div><a href="{{ url_for('hr.record', id=p._id) }}">{{ p.name }}</a></div>{% endfor %}
+      {% if r.active %}<form method="post" class="acc"><input type="hidden" name="action" value="assign"><input type="hidden" name="id" value="{{ r._id }}">
+        <select name="employee" required><option value="">Add employee…</option>{% for p in people if p not in r.people %}<option value="{{ p._id }}">{{ p.name }}</option>{% endfor %}</select>
+        <button>Assign</button></form>{% endif %}</details></td>
+    <td><span class="tag {{ 'green-tag' if r.active else 'gray-tag' }}">{{ "Active" if r.active else "Inactive" }}</span></td>
+    <td><details><summary>Edit</summary><form method="post" class="acc"><input type="hidden" name="action" value="edit"><input type="hidden" name="id" value="{{ r._id }}">{{ boxes(r) }}<button>Save</button></form></details></td>
+    <td><form method="post"><input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="{{ r._id }}">
+      <button class="act {{ 'off' if r.active }}">{{ "Deactivate" if r.active else "Activate" }}</button></form></td>
+  </tr>{% endfor %}
+</table></div>
+{% endblock %}

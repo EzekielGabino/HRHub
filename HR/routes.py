@@ -79,10 +79,15 @@ def next_number():
     return f"EMP-{max(numbers, default=0) + 1:03d}"
 
 
+def choices(kind, key, current):
+    names = set(mongo.db[kind].distinct(key, {"status": {"$ne": "Inactive"}}))
+    return sorted(names | ({current} if current else set()))
+
+
 def employee_form(person, adding):
     return render_template("hr/form.html", p=person, adding=adding, page="07" if adding else "05",
-        departments=mongo.db.departments.distinct("name"),
-        positions=mongo.db.positions.distinct("title"))
+        departments=choices("departments", "name", person.get("department")),
+        positions=choices("positions", "title", person.get("position")))
 
 
 @hr_bp.before_request
@@ -112,8 +117,14 @@ def directory():
     if search:
         like = {"$regex": re.escape(search), "$options": "i"}
         query["$or"] = [{"name": like}, {"department": like}, {"employee_no": like}]
-    return render_template("hr/directory.html", page="03", search=search, status=status,
-                           employees=list(mongo.db.employees.find(query).sort("name")))
+    everyone = list(mongo.db.employees.find())
+    active = [e for e in everyone if not e.get("archived")]
+    counts = {"Active": len(active), "Regular": sum(e.get("status") == "Regular" for e in active),
+              "Probationary": sum(e.get("status") == "Probationary" for e in active),
+              "Archived": len(everyone) - len(active)}
+    logins = set(mongo.db.users.distinct("employee_no", {"active": True}))
+    return render_template("hr/directory.html", page="03", search=search, status=status, counts=counts,
+                           logins=logins, employees=list(mongo.db.employees.find(query).sort("name")))
 
 
 @hr_bp.route("/employees/ana")                 # old sample address
@@ -216,30 +227,74 @@ def org_page(collection, fields, id, noun, back):
         sub="Fill in every box, then save.", hint="", button="Save " + noun.lower(), cancel=back)
 
 
-@hr_bp.route("/departments")
+def save_org(kind, fields, f):
+    """Create, edit, activate/deactivate, or assign an employee. Returns a message."""
+    box, key = mongo.db[kind], fields[0][0]
+    field = "department" if kind == "departments" else "position"
+    action = f.get("action")
+    old = find(kind, f.get("id", "")) if action != "create" else {}
+    if action == "toggle":
+        status = "Inactive" if old.get("status", "Active") == "Active" else "Active"
+        box.update_one({"_id": old["_id"]}, {"$set": {"status": status}})
+        return f"{old[key]} is now {status.lower()}."
+    if action == "assign":
+        person = find("employees", f.get("employee", ""))
+        change = {field: old[key]}
+        if kind == "positions":
+            change["department"] = old["department"]
+        mongo.db.employees.update_one({"_id": person["_id"]}, {"$set": change})
+        return f"{person['name']} assigned to {old[key]}."
+    data = {k: f.get(k, "").strip() for k, label in fields if k != "status"}
+    if not data[key]:
+        return "Enter a name."
+    same = box.find_one({key: {"$regex": "^" + re.escape(data[key]) + "$", "$options": "i"}})
+    if same and same["_id"] != old.get("_id"):
+        return data[key] + " already exists."
+    if action == "create":
+        box.insert_one({**data, "status": "Active"})
+        return data[key] + " created."
+    box.update_one({"_id": old["_id"]}, {"$set": data})
+    if old.get(key) != data[key]:        # keep linked records matching a rename
+        mongo.db.employees.update_many({field: old.get(key)}, {"$set": {field: data[key]}})
+        if kind == "departments":
+            mongo.db.positions.update_many({field: old.get(key)}, {"$set": {field: data[key]}})
+    return data[key] + " saved."
+
+
+def org_list(kind, noun, fields):
+    message = save_org(kind, fields, request.form) if request.method == "POST" else ""
+    key = fields[0][0]
+    field = "department" if kind == "departments" else "position"
+    people = list(mongo.db.employees.find(ACTIVE).sort("name"))
+    rows = list(mongo.db[kind].find().sort(key))
+    for r in rows:
+        r["people"] = [p for p in people if p.get(field) == r[key]]
+        r["active"] = r.get("status", "Active") == "Active"
+    return render_template("hr/org.html", rows=rows, people=people, noun=noun, key=key, message=message,
+                           fields=[x for x in fields if x[0] != "status"],
+                           departments=mongo.db.departments.distinct("name"), page="13")
+
+
+@hr_bp.route("/departments", methods=["GET", "POST"])
 def departments():
-    rows = list(mongo.db.departments.find().sort("name"))
-    for d in rows:
-        d["count"] = mongo.db.employees.count_documents({**ACTIVE, "department": d["name"]})
-    return render_template("hr/departments.html", departments=rows, page="13")
+    return org_list("departments", "Department", DEPT_FIELDS)
 
 
-@hr_bp.route("/departments/add", methods=["GET", "POST"])
-@hr_bp.route("/departments/<id>", methods=["GET", "POST"])
+@hr_bp.route("/departments/add")
+@hr_bp.route("/departments/<id>")
 def department_edit(id=None):
-    return org_page("departments", DEPT_FIELDS, id, "Department", "hr.departments")
+    return redirect(url_for("hr.departments"))
 
 
-@hr_bp.route("/positions")
+@hr_bp.route("/positions", methods=["GET", "POST"])
 def positions():
-    return render_template("hr/positions.html", page="20",
-                           positions=list(mongo.db.positions.find().sort("title")))
+    return org_list("positions", "Position", POS_FIELDS)
 
 
-@hr_bp.route("/positions/add", methods=["GET", "POST"])
-@hr_bp.route("/positions/<id>", methods=["GET", "POST"])
+@hr_bp.route("/positions/add")
+@hr_bp.route("/positions/<id>")
 def position_edit(id=None):
-    return org_page("positions", POS_FIELDS, id, "Position", "hr.positions")
+    return redirect(url_for("hr.positions"))
 
 
 # ========== ATTENDANCE AND PAYROLL (screens 23 to 29) ==========

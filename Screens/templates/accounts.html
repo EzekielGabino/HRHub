@@ -1,11 +1,44 @@
 {% extends layout %}{% block content %}
-<h1>User accounts</h1><p>{{ message }}</p>
-{% for u in users + [{}] %}<form method="post" class="card"><b>{{ "Edit" if u else "New account" }}</b>
-<input name="name" placeholder="Name" value="{{ u.name }}" required>
-<input name="email" type="email" placeholder="Email" value="{{ u.email }}" {{ "readonly" if u }} required>
-<input name="employee_no" placeholder="EMP-000" value="{{ u.employee_no }}">
-<select name="role">{% for r in roles %}<option {{ "selected" if u.role == r }}>{{ r }}</option>{% endfor %}</select>
-<input name="password" type="password" placeholder="New temporary password">
-<label><input type="checkbox" name="active" {{ "checked" if not u or u.active }}> Active</label>
-<button class="btn">Save</button></form>{% endfor %}
+<style>
+.acc { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.acc input, .acc select { padding: 9px 10px; border: 1px solid #c9d5d0; border-radius: 6px; font: inherit; width: auto; margin: 0; }
+.acc button, .act { padding: 9px 14px; border: 0; border-radius: 6px; background: #123d32; color: #fff; font: inherit; cursor: pointer; width: auto; margin: 0; }
+.act.off { background: #9b2c2c; }
+</style>
+<h1>User accounts</h1>
+{% if message %}<div class="profile"><b>{{ message }}</b></div>{% endif %}
+
+{% macro fields(u) %}
+  <input name="name" placeholder="Full name" value="{{ u.name or '' }}" required>
+  <input name="employee_no" placeholder="Employee no. e.g. EMP-030" value="{{ u.employee_no or '' }}">
+  <select name="role">{% for r in roles %}<option {{ "selected" if r == (u.role or "Employee") }}>{{ r }}</option>{% endfor %}</select>
+{% endmacro %}
+
+<div class="profile"><h2>Create account</h2>
+  <form method="post" class="acc" autocomplete="off">
+    <input type="hidden" name="action" value="create">
+    <input type="email" name="email" placeholder="Email" required autocomplete="off">
+    {{ fields({}) }}
+    <input type="password" name="password" placeholder="Temporary password (8+)" minlength="8" required autocomplete="new-password">
+    <button>Create account</button>
+  </form>
+</div>
+
+<div class="scroll"><table>
+  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Edit</th><th>Access</th></tr>
+  {% for u in users %}<tr>
+    <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ "Active" if u.active else "Deactivated" }}</td>
+    <td><details><summary>Edit</summary>
+      <form method="post" class="acc" autocomplete="off">
+        <input type="hidden" name="action" value="edit"><input type="hidden" name="email" value="{{ u.email }}">
+        {{ fields(u) }}
+        <input type="password" name="password" placeholder="New password (optional)" minlength="8" autocomplete="new-password">
+        <button>Save</button>
+      </form></details></td>
+    <td>{% if u.email != session.email %}<form method="post">
+        <input type="hidden" name="action" value="toggle"><input type="hidden" name="email" value="{{ u.email }}">
+        <button class="act {{ 'off' if u.active }}">{{ "Deactivate" if u.active else "Activate" }}</button>
+      </form>{% else %}You{% endif %}</td>
+  </tr>{% endfor %}
+</table></div>
 {% endblock %}

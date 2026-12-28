@@ -1,5 +1,6 @@
 {% extends layout %}{% block content %}<main style="padding:24px;overflow-x:auto">
 <h1>{{ "Payroll" if staff else "My payslips" }}</h1><p><a href="javascript:history.back()">Back</a> · <a href="/">Sign out</a></p>
+{% for m in get_flashed_messages() %}<p><b>{{ m }}</b></p>{% endfor %}
 {% if staff %}<form method="post"><input type="month" name="month" value="{{ today.strftime('%Y-%m') }}" required>
 <select name="half"><option value="1">1-15</option><option value="2">16-end</option></select>
 <button class="btn">Run payroll</button></form>{% endif %}

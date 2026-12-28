@@ -55,7 +55,7 @@ def compute(emp, email, year, month, half):
     if monthly_pay:                        # absences: Monday to Saturday without a time-in
         days = [start + timedelta(i) for i in range((min(end, datetime.now(timezone(timedelta(hours=8))).date()) - start).days + 1)]
         absent = max(0, sum(d.weekday() < 6 for d in days) - len(logs))
-        basic = max(0, rate / 2 - absent * daily)
+        basic = max(0, rate / 2 - absent * daily) if logs else 0
     else:
         basic = daily * len(logs)
     month_pay = rate if monthly_pay else rate * 26
