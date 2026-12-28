@@ -7,7 +7,7 @@
     {% for key, label, type, need in [("name","Full name","text",true), ("email","Work email","email",false),
         ("phone","Phone number","text",false), ("emergency","Emergency contact","text",false),
         ("hire_date","Hire date","date",false), ("shift_start","Shift start (blank = company hours)","time",false), ("daily_rate","Base rate (₱)","number",true),
-        ("allowance","Allowance per pay period (₱)","number",false)] %}
+        ("allowance","Allowance per month (₱)","number",false)] %}
     <label>{{ label }}<input type="{{ type }}" name="{{ key }}" value="{{ p.get(key, '') }}" {{ 'required' if need }} {% if type == "number" %}min="0" step="0.01"{% endif %}></label>
     {% endfor %}
     {% for key, label, choices in [("department","Department",departments), ("position","Position",positions),
