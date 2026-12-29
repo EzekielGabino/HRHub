@@ -1,44 +1,78 @@
 {% extends layout %}{% block content %}
-<style>
-.acc { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.acc input, .acc select { padding: 9px 10px; border: 1px solid #c9d5d0; border-radius: 6px; font: inherit; width: auto; margin: 0; }
-.acc button, .act { padding: 9px 14px; border: 0; border-radius: 6px; background: #123d32; color: #fff; font: inherit; cursor: pointer; width: auto; margin: 0; }
-.act.off { background: #9b2c2c; }
-</style>
 <h1>User accounts</h1>
-{% if message %}<div class="profile"><b>{{ message }}</b></div>{% endif %}
+{% if message %}<p class="message">{{ message }}</p>{% endif %}
 
-{% macro fields(u) %}
-  <input name="name" placeholder="Full name" value="{{ u.name or '' }}" required>
-  <input name="employee_no" placeholder="Employee no. e.g. EMP-030" value="{{ u.employee_no or '' }}">
-  <select name="role">{% for r in roles %}<option {{ "selected" if r == (u.role or "Employee") }}>{{ r }}</option>{% endfor %}</select>
-{% endmacro %}
-
-<div class="profile"><h2>Create account</h2>
-  <form method="post" class="acc" autocomplete="off">
-    <input type="hidden" name="action" value="create">
-    <input type="email" name="email" placeholder="Email" required autocomplete="off">
-    {{ fields({}) }}
-    <input type="password" name="password" placeholder="Temporary password (8+)" minlength="8" required autocomplete="new-password">
-    <button>Create account</button>
-  </form>
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Employee no.</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Password</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      {% set is_active = u.active != false %}
+      {% set fid = "user-" ~ loop.index %}
+      <form id="{{ fid }}" method="post"></form>
+      <tr>
+        <td><input form="{{ fid }}" name="name" value="{{ u.name }}" required style="min-width:140px"></td>
+        <td><input form="{{ fid }}" name="email" type="email" value="{{ u.email }}" readonly required style="min-width:180px"></td>
+        <td><input form="{{ fid }}" name="employee_no" value="{{ u.employee_no or '' }}" placeholder="EMP-000" style="min-width:100px"></td>
+        <td>
+          <select form="{{ fid }}" name="role" style="min-width:130px">
+            {% for r in roles %}
+            <option value="{{ r }}" {{ "selected" if u.role == r }}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td>{{ "Active" if is_active else "Inactive" }}</td>
+        <td>
+          <input form="{{ fid }}" name="password" type="password" placeholder="Optional" autocomplete="new-password" style="min-width:120px">
+        </td>
+        <td>
+          <select form="{{ fid }}" name="action" required style="min-width:130px">
+            <option value="save">Save changes</option>
+            {% if is_active %}
+            <option value="deactivate">Deactivate</option>
+            {% else %}
+            <option value="activate">Activate</option>
+            <option value="delete">Delete</option>
+            {% endif %}
+          </select>
+          <button form="{{ fid }}" class="btn" type="submit" style="min-width:0;padding:10px 16px;margin-top:8px">Apply</button>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">No user accounts yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 
-<div class="scroll"><table>
-  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Edit</th><th>Access</th></tr>
-  {% for u in users %}<tr>
-    <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ "Active" if u.active else "Deactivated" }}</td>
-    <td><details><summary>Edit</summary>
-      <form method="post" class="acc" autocomplete="off">
-        <input type="hidden" name="action" value="edit"><input type="hidden" name="email" value="{{ u.email }}">
-        {{ fields(u) }}
-        <input type="password" name="password" placeholder="New password (optional)" minlength="8" autocomplete="new-password">
-        <button>Save</button>
-      </form></details></td>
-    <td>{% if u.email != session.email %}<form method="post">
-        <input type="hidden" name="action" value="toggle"><input type="hidden" name="email" value="{{ u.email }}">
-        <button class="act {{ 'off' if u.active }}">{{ "Deactivate" if u.active else "Activate" }}</button>
-      </form>{% else %}You{% endif %}</td>
-  </tr>{% endfor %}
-</table></div>
+<form method="post" class="card">
+  <b>New account</b>
+  <label>Name<input name="name" required></label>
+  <label>Email<input name="email" type="email" required></label>
+  <label>Employee no.<input name="employee_no" placeholder="EMP-000"></label>
+  <label>Role
+    <select name="role">
+      {% for r in roles %}
+      <option value="{{ r }}">{{ r }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Temporary password
+    <input name="password" type="password" required minlength="8" autocomplete="new-password">
+  </label>
+  <input type="hidden" name="action" value="create">
+  <div style="margin-top:16px">
+    <button class="btn" type="submit">Create account</button>
+  </div>
+</form>
 {% endblock %}

@@ -14,7 +14,9 @@
     <div class="big">{{ {"none": "08:00 AM – 05:00 PM", "in": "Time in · 07:58 AM", "done": "07:58 AM – 05:02 PM"}[clock] }}</div>
     <div class="hint">Monday, November 23 · Production floor</div>
     <div class="actions">
-      {% if clock == "done" %}
+      {% if not can_clock %}
+        <p class="hint">Clock in is unavailable until HR assigns you a position.</p>
+      {% elif clock == "done" %}
         <a class="btn" href="{{ url_for('employee.attendance') }}">View today’s record</a>
       {% else %}
         <form method="post" action="{{ url_for('employee.clock') }}">

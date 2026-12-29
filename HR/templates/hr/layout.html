@@ -6,7 +6,7 @@
   <small>HR OFFICER WORKSPACE</small>
   <nav>
     <style>nav a, nav a.on { text-align: left; padding-left: 16px; }</style>
-    {% set links = [('Overview', url_for('screens.home')), ('Employees', url_for('hr.directory')), ('Departments', url_for('hr.departments')), ('Positions', url_for('hr.positions')), ('Attendance', url_for('hr.attendance')), ('Monthly attendance', url_for('screens.monthly')), ('Payroll', url_for('pay.payslips')), ('My profile', url_for('screens.profile')), ('My attendance', url_for('hr.my_attendance')), ('My payslips', url_for('pay.mine'))] %}
+    {% set links = [('Overview', url_for('screens.home')), ('Account requests', url_for('screens.account_requests')), ('Employees', url_for('hr.directory')), ('Departments', url_for('hr.departments')), ('Positions', url_for('hr.positions')), ('Attendance', url_for('hr.attendance')), ('Monthly attendance', url_for('screens.monthly')), ('Payroll', url_for('pay.payslips')), ('My profile', url_for('screens.profile')), ('My attendance', url_for('hr.my_attendance')), ('My payslips', url_for('pay.mine'))] %}
     {# the selected button is the longest link that the current address starts with #}
     {% set current = namespace(url="") %}
     {% for text, url in links %}{% if (request.path == url or request.path.startswith(url.rstrip("/") + "/")) and url|length > current.url|length %}{% set current.url = url %}{% endif %}{% endfor %}
@@ -14,7 +14,7 @@
       <a href="{{ url }}" class="{{ 'on' if url == current.url }}">{{ text }}</a>
     {% endfor %}
   </nav>
-  <div class="note"><b>HR OPERATIONS</b>Company-wide HR records.<br>Accounts belong to Admin.</div>
+  <div class="note"><b>HR OPERATIONS</b>Company-wide HR records.<br>Can approve account requests.</div>
   <a class="signout" href="{{ url_for('index') }}">Sign out</a>
 </aside>
 <main>

@@ -43,16 +43,37 @@ def state():
     return "none" if not r else "done" if r.get("time_out") else "in"
 
 
+def employee_record():
+    """Active employee row for the signed-in user (by employee_no, then email)."""
+    no = (session.get("employee_no") or "").strip()
+    if no:
+        emp = mongo.db.employees.find_one({"employee_no": no, "archived": {"$ne": True}})
+        if emp:
+            return emp
+    email = (session.get("email") or "").strip().lower()
+    if email:
+        return mongo.db.employees.find_one({"email": email, "archived": {"$ne": True}}) or {}
+    return {}
+
+
+def has_position():
+    """Clock in/out requires an assigned position on the employee record."""
+    pos = (employee_record().get("position") or "").strip()
+    return bool(pos)
+
+
 def shift():
     """(start, length) in minutes. An employee's own shift start overrides the company's."""
     s = mongo.db.settings.find_one({"_id": "work"}) or {"start": "08:00", "end": "17:00"}
     start, end = (int(t[:2]) * 60 + int(t[3:]) for t in (s["start"], s["end"]))
-    emp = mongo.db.employees.find_one({"employee_no": session.get("employee_no") or "-"}) or {}
+    emp = employee_record()
     own = emp.get("shift_start")
     return (int(own[:2]) * 60 + int(own[3:]) if own else start), end - start
 
 
 def punch(action):
+    if not has_position():
+        return
     now, r = datetime.now(MANILA).replace(second=0, microsecond=0), today_record()
     start, length = shift()
     offset = lambda t: (t.hour * 60 + t.minute - start + 720) % 1440 - 720
@@ -69,4 +90,5 @@ def punch(action):
 def attendance_page(layout, page):
     history = mongo.db.attendance.find({"email": session["email"]}).sort("date", -1)
     return render_template("attendance.html", layout=layout, page=page, crumb="ATTENDANCE",
-                           record=today_record(), clock=state(), history=list(history))
+                           record=today_record(), clock=state(), history=list(history),
+                           can_clock=has_position())

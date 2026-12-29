@@ -1,7 +1,7 @@
 # Employee/routes.py - one function per page of the Employee side
 from flask import Blueprint, render_template, request, redirect, url_for
 
-from backend import attendance_page, punch, state
+from backend import attendance_page, has_position, punch, state
 
 # All addresses here start with /employee
 employee_bp = Blueprint("employee", __name__, url_prefix="/employee",
@@ -9,9 +9,10 @@ employee_bp = Blueprint("employee", __name__, url_prefix="/employee",
 
 @employee_bp.route("/")                        # screens 02, 06, 08
 def overview():
-    today = {"clock": state()}             # from the database
+    today = {"clock": state()}
     page = {"none": "02", "in": "06", "done": "08"}[today["clock"]]
-    return render_template("employee/overview.html", page=page, clock=today["clock"])
+    return render_template("employee/overview.html", page=page, clock=today["clock"],
+                           can_clock=has_position())
 
 
 @employee_bp.route("/profile")                 # screen 03

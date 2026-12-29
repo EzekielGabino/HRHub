@@ -5,24 +5,42 @@ from email.message import EmailMessage
 from db import mongo
 
 
+def _env(name):
+    value = (os.getenv(name) or "").strip().strip('"').strip("'")
+    return value
+
+
 def send_email(to, subject, body):
-    """Sends through Gmail. Without SMTP settings, prints to the terminal."""
-    user, password = os.getenv("SMTP_USER"), os.getenv("SMTP_PASSWORD")
-    if os.getenv("TEST_INBOX"):            # the .ph demo addresses are not real inboxes
-        body, to = f"(For: {to})\n\n{body}", os.getenv("TEST_INBOX")
+    """Send mail TO the given address using SMTP_USER as the sender account.
+
+    SMTP_USER / SMTP_PASSWORD are your sending mailbox (e.g. company Gmail),
+    not the recipient. The recipient is always the `to` argument (the person
+    who requested the account).
+    """
+    user, password = _env("SMTP_USER"), _env("SMTP_PASSWORD")
+    recipient = (to or "").strip().lower()
+    host = _env("SMTP_HOST") or "smtp.gmail.com"
+    port = int(_env("SMTP_PORT") or "465")
     if not (user and password):
-        print(f"\n--- EMAIL to {to}: {subject} ---\n{body}\n")
+        print(f"\n--- EMAIL to {recipient}: {subject} ---\n{body}\n"
+              "(SMTP_USER / SMTP_PASSWORD not set in .env. Message was not sent.)\n")
+        return False
+    if not recipient or "@" not in recipient:
+        print("Email failed: empty or invalid recipient:", recipient)
         return False
     msg = EmailMessage()
-    msg["From"], msg["To"], msg["Subject"] = user, to, subject
+    msg["From"] = user
+    msg["To"] = recipient
+    msg["Subject"] = subject
     msg.set_content(body)
     try:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as s:
+        with smtplib.SMTP_SSL(host, port, timeout=20) as s:
             s.login(user, password)
             s.send_message(msg)
+        print(f"Email sent From={user} To={recipient}: {subject}")
         return True
     except (smtplib.SMTPException, OSError) as error:
-        print("Email failed:", error)
+        print(f"Email failed From={user} To={recipient}:", error)
         return False
 
 
@@ -55,7 +73,7 @@ def compute(emp, email, year, month, half):
     if monthly_pay:                        # absences: Monday to Saturday without a time-in
         days = [start + timedelta(i) for i in range((min(end, datetime.now(timezone(timedelta(hours=8))).date()) - start).days + 1)]
         absent = max(0, sum(d.weekday() < 6 for d in days) - len(logs))
-        basic = max(0, rate / 2 - absent * daily) if logs else 0
+        basic = max(0, rate / 2 - absent * daily)
     else:
         basic = daily * len(logs)
     month_pay = rate if monthly_pay else rate * 26

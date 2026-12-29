@@ -1,0 +1,56 @@
+{% extends layout %}{% block content %}
+<h1>Account requests</h1>
+<p>People who asked for a login. Approve creates the account and emails a temporary password
+   to the address on the request (the recipient). SMTP_USER in .env is only the sender mailbox.</p>
+{% if message %}<p class="message">{{ message }}</p>{% endif %}
+
+<h2>Pending</h2>
+{% if not pending %}
+<p>No pending requests.</p>
+{% endif %}
+{% for r in pending %}
+<form method="post" class="card" style="margin-bottom:16px">
+  <input type="hidden" name="id" value="{{ r._id }}">
+  <b>{{ r.name }}</b> · {{ r.email }} · {{ r.role }}
+  <p style="color:#5b6b65;margin:8px 0">
+    Department: {{ r.department or "—" }}<br>
+    Note: {{ r.note or "—" }}<br>
+    Submitted: {{ r.created_at }}
+  </p>
+  <label>Employee no. (optional)
+    <input name="employee_no" placeholder="EMP-000" style="max-width:160px">
+  </label>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn" name="action" value="approve">Approve and email login</button>
+    <button class="btn light" name="action" value="reject">Reject</button>
+    <button class="btn light" name="action" value="delete">Delete</button>
+  </div>
+</form>
+{% endfor %}
+
+<h2>Recent</h2>
+{% if not recent %}
+<p>No handled requests yet.</p>
+{% else %}
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Handled</th><th></th></tr></thead>
+  <tbody>
+  {% for r in recent %}
+  <tr>
+    <td>{{ r.name }}</td>
+    <td>{{ r.email }}</td>
+    <td>{{ r.role }}</td>
+    <td>{{ r.status }}{% if r.emailed is defined %} · {{ "emailed" if r.emailed else "email failed" }}{% endif %}</td>
+    <td>{{ r.handled_at }} · {{ r.handled_by }}</td>
+    <td>
+      <form method="post" style="margin:0">
+        <input type="hidden" name="id" value="{{ r._id }}">
+        <button class="btn light" name="action" value="delete">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

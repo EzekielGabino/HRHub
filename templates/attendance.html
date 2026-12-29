@@ -5,7 +5,9 @@
 <div class="card clock">
   <div><span class="tag">{{ {"none": "Not clocked in", "in": "Clocked in", "done": "Completed"}[clock] }}</span>
     <div class="hint">Time in: {{ record.time_in if record else "—" }}   Time out: {{ (record.time_out if record) or "—" }}</div></div>
-  {% if clock != "done" %}
+  {% if not can_clock %}
+  <p class="hint">Clock in is unavailable until HR assigns you a position.</p>
+  {% elif clock != "done" %}
   <form method="post" {% if layout.startswith(("employee", "manager")) %}action="{{ url_for(layout.split('/')[0] ~ '.clock') }}"{% endif %}>
     <button class="btn" name="action" value="{{ 'in' if clock == 'none' else 'out' }}">{{ "Clock in" if clock == "none" else "Clock out" }}</button>
   </form>

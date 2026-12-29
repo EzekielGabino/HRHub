@@ -22,7 +22,8 @@
         <button class="btn">Sign in as {{ name }}</button>
       </form>
       <a class="btn light" href="{{ url_for('users.forgot', role=role) }}">Forgot password?</a>
-      <p class="note-text">Prototype walkthrough · sample credentials are prefilled.<br>This flow only shows {{ name }} permissions.</p>
+      <a class="btn light" href="{{ url_for('users.request_account') }}">Request an account</a>
+      <a class="btn light" href="{{ url_for('index') }}">Back to role picker</a>
       {% endblock %}
     </div>
   </div>
