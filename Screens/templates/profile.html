@@ -6,7 +6,22 @@
   <div class="who">{{ avatar(session.name, session.employee_no) }}
     <div><h2>{{ session.name }}</h2><p>{{ session.role }}{% if p.position %} · {{ p.position }}{% endif %}</p></div></div>
   {{ info([("Sign-in email", session.email), ("Employee no.", p.employee_no), ("Department", p.department),
-           ("Employment status", p.status), ("Phone", p.phone), ("Emergency contact", p.emergency), ("Hire date", p.hire_date)]) }}
+           ("Employment status", p.status), ("Phone", p.phone), ("Emergency contact", p.emergency), ("Address", p.address), ("Hire date", p.hire_date)]) }}
   {% if session.employee_no %}<form class="upload" method="post" enctype="multipart/form-data" action="{{ url_for('screens.photo', no=session.employee_no) }}">
     <input type="file" name="photo" accept="image/png,image/jpeg" required><button class="btn">Upload photo</button></form>{% endif %}
-</div>{% endblock %}
+</div>
+{% if p %}<div class="profile"><h2>Edit my information</h2>
+  <form method="post" class="fields">
+    <label>Phone number<input name="phone" value="{{ p.phone or '' }}" maxlength="30" placeholder="09XX XXX XXXX"></label>
+    <label>Emergency contact<input name="emergency" value="{{ p.emergency or '' }}" maxlength="200" placeholder="Name and number"></label>
+    <label class="wide">Home address<input name="address" value="{{ p.address or '' }}" maxlength="200"></label>
+    <div class="wide"><button class="act">Save changes</button></div>
+  </form>
+  <p>To change your name, department, position or pay, please ask HR.</p>
+</div>{% else %}<div class="profile">No employee record is linked to this account yet. Ask HR or Admin.</div>{% endif %}
+<style>
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.fields label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.fields input { padding: 10px 12px; border: 1px solid #c9d5d0; border-radius: 6px; font: inherit; width: 100%; box-sizing: border-box; margin: 0; }
+.fields .wide { grid-column: 1 / -1; }
+</style>{% endblock %}

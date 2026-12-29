@@ -7,7 +7,7 @@
 <div class="profile">
   <div class="who">{{ avatar(p.name, p.employee_no) }}
     <div><h2>{{ p.name }}</h2><p>{{ p.employee_no }} · {{ "Archived" if p.archived else "Active" }} · {{ p.status }}</p></div></div>
-  {{ info([("Work email", p.email), ("Phone", p.phone), ("Emergency contact", p.emergency), ("Department", p.department),
+  {{ info([("Work email", p.email), ("Phone", p.phone), ("Emergency contact", p.emergency), ("Address", p.address), ("Department", p.department),
            ("Position", p.position), ("Hire date", p.hire_date), ("Shift start", p.shift_start or "Company hours"),
            ((p.pay_type or "Daily") ~ " rate", "₱{:,.2f}".format(p.daily_rate or 0)),
            ("Allowance", "₱{:,.2f}".format(p.allowance or 0))]) }}

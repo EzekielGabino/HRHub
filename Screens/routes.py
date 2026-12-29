@@ -46,8 +46,17 @@ def home():
     return render_template("home.html", cards=cards, page="02")
 
 
-@screens_bp.route("/profile")
+@screens_bp.route("/profile", methods=["GET", "POST"])
 def profile():
+    if request.method == "POST":
+        # only contact details: job and pay information stays with HR
+        data = {k: request.form.get(k, "").strip()[:200] for k in ("phone", "emergency", "address")}
+        if data["phone"] and not set(data["phone"]) <= set("0123456789+-() "):
+            flash("Phone number can only have digits, spaces, + - ( ).")
+        elif me():
+            mongo.db.employees.update_one({"_id": me()["_id"]}, {"$set": data})
+            flash("Profile updated.")
+        return redirect(url_for("screens.profile"))
     return render_template("profile.html", p=me(), page="39", crumb="PROFILE")
 
 
